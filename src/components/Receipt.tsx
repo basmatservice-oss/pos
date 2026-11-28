@@ -32,7 +32,7 @@ export const Receipt = forwardRef<HTMLDivElement, ReceiptProps>(
     const qrData = `Seller: ${settings.businessName}\nTax No: ${settings.taxNumber}\nDate: ${format(new Date(order.createdAt), 'yyyy-MM-dd HH:mm')}\nTotal: ${order.netAmount.toFixed(2)}\nVAT: ${order.taxAmount.toFixed(2)}`;
 
     return (
-      <div ref={ref} className="p-6 bg-white text-black w-[80mm] mx-auto text-sm font-sans" dir="rtl">
+      <div ref={ref} className="lineage-receipt-document p-6 bg-white text-black w-[80mm] mx-auto text-sm font-sans" dir="rtl">
         {/* Header */}
         <div className="text-center mb-6">
           {settings.showLogoOnReceipt && settings.businessLogo && (
