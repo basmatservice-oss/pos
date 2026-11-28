@@ -359,12 +359,6 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
 
   return (
     <div className="lineage-financial-report reports-workspace flex flex-col h-full bg-white rounded-2xl border border-slate-200 overflow-hidden" dir="rtl">
-      <div className="grid grid-cols-2 gap-2 border-b border-slate-200 p-3 lg:grid-cols-4">
-        <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">صافي الإيرادات دون الضريبة</p><p className="mt-1 text-base font-black tabular-nums">{formatMoney(netSalesExclTax, storeSettings.currency, decimals)}</p></div>
-        <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">تكلفة البضاعة المباعة</p><p className="mt-1 text-base font-black tabular-nums">{totalCOGS === null ? 'غير مكتملة' : formatMoney(totalCOGS, storeSettings.currency, decimals)}</p>{saleCostSummary.missingSnapshots > 0 && !serverReport && <p className="mt-1 text-xs text-amber-700">{saleCostSummary.missingSnapshots} بند بيع بلا تكلفة تاريخية موثقة</p>}</div>
-        <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">المصروفات والرواتب</p><p className="mt-1 text-base font-black tabular-nums">{formatMoney(totalExpenses + totalSalaries, storeSettings.currency, decimals)}</p></div>
-        <div className="rounded-xl bg-indigo-50 p-3"><p className="text-xs text-indigo-700">صافي الربح المحاسبي</p><p className={`mt-1 text-base font-black tabular-nums ${netProfit === null ? 'text-amber-700' : netProfit >= 0 ? 'text-indigo-800' : 'text-rose-700'}`}>{netProfit === null ? 'غير مكتمل' : formatMoney(netProfit, storeSettings.currency, decimals)}</p></div>
-      </div>
       {/* Header & Tabs */}
       <div className="p-4 border-b border-slate-200 bg-slate-50 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
         <div className="flex bg-slate-200/70 p-1 rounded-xl overflow-x-auto w-full lg:w-auto border border-slate-200">
