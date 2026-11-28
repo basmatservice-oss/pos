@@ -215,6 +215,14 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           </tbody>
         </table></div>
       </div>
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <div className={section}><p className="text-xs text-slate-500">صافي المبيعات</p><p className="mt-1 text-lg font-black tabular-nums">{money(report.sales.netExTax)}</p><p className="text-xs text-slate-500">{report.sales.count} فاتورة</p></div>
+        <div className={section}><p className="text-xs text-slate-500">صافي المشتريات</p><p className="mt-1 text-lg font-black tabular-nums">{money(report.purchases.gross - report.purchases.returns)}</p><p className="text-xs text-slate-500">{report.purchases.count} فاتورة</p></div>
+        <div className={section}><p className="text-xs text-slate-500">مرتجعات المبيعات</p><p className="mt-1 text-lg font-black tabular-nums">{money(report.sales.returns)}</p></div>
+        <div className={section}><p className="text-xs text-slate-500">معدل دوران المخزون</p><p className="mt-1 text-lg font-black tabular-nums">{report.inventoryTurnover.ratio == null ? 'غير متاح' : report.inventoryTurnover.ratio.toFixed(2) + ' مرة'}</p><p className="text-xs text-slate-500">{report.inventoryTurnover.staleProducts} صنف راكد (60 يومًا)</p></div>
+      </div>
+      <details className="rounded-xl border border-slate-200" >
+        <summary className="cursor-pointer bg-slate-50 px-4 py-3 text-sm font-bold text-indigo-700">فتح التحليل التشغيلي المتقدم: وسائل الدفع، الموظفون، العملاء، المخزون، الديون والورديات</summary>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <div className={section}>
           <h4 className="mb-3 font-bold text-slate-800">صافي المبيعات حسب وسيلة الدفع</h4>
@@ -321,6 +329,8 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">نوع الحركة</th><th className="p-2">عددها</th><th className="p-2">وارد</th><th className="p-2">صادر</th><th className="p-2">الصافي</th></tr></thead><tbody>{report.inventory.map((row) => <tr key={row.type} className="border-t"><td className="p-2">{row.type}</td><td className="p-2">{row.count}</td><td className="p-2">{formatQty(row.quantityIn, quantityDecimals)}</td><td className="p-2">{formatQty(row.quantityOut, quantityDecimals)}</td><td className="p-2">{formatQty(row.netQuantity, quantityDecimals)}</td></tr>)}{!report.inventory.length && empty(5)}</tbody></table></div>
         </div>
       </div>
+      </details>
+
       <p className="text-xs leading-6 text-slate-500">تحصيلات العملاء ومدفوعات الموردين تعرض كحركة مستقلة ولا تضاف مرة أخرى إلى المبيعات أو المشتريات. أداء الموظف يعتمد على منفذ الفاتورة المحفوظ. المدفوع في جدول العملاء هو المدفوع المسجل على الفواتير نفسها؛ أما التحصيلات غير المرتبطة بفاتورة فتظهر منفصلة لتجنب نسبتها إلى فاتورة خاطئة. هذه التقارير تشغيلية ولا تحل محل القوائم المالية أو دفتر الأستاذ.</p>
     </section>
   );
