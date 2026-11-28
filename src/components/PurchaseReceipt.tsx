@@ -21,7 +21,7 @@ export const PurchaseReceipt = forwardRef<HTMLDivElement, PurchaseReceiptProps>(
     const invoiceCurrency = purchase.currencyCode || settings.currency;
 
     return (
-      <div ref={ref} className="bg-white p-6 text-slate-900 w-full max-w-sm mx-auto" dir="rtl">
+      <div ref={ref} className="lineage-purchase-receipt-document bg-white p-6 text-slate-900 w-full max-w-sm mx-auto" dir="rtl">
         <div className="text-center mb-5 pb-4 border-b border-dashed border-slate-300">
           <h2 className="text-xl font-black text-slate-900">{settings.businessName}</h2>
           <p className="text-xs font-bold text-slate-500 mt-1">فاتورة توريد ومشتريات</p>
