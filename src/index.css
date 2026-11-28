@@ -2564,3 +2564,157 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     font-size: .72rem;
   }
 }
+
+
+/* Receipt preview: keep thermal print dimensions intact while fitting phone screens. */
+@media screen and (max-width: 767px) {
+  body.theme-lineageos24 .lineage-receipt-modal-backdrop {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
+  }
+  body.theme-lineageos24 .lineage-receipt-modal-panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    height: min(92dvh, 56rem);
+    max-height: calc(100dvh - env(safe-area-inset-top) - 4px);
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 1.5rem 1.5rem 0 0;
+    border-bottom: 0;
+    gap: 0;
+  }
+  body.theme-lineageos24 .lineage-receipt-modal-panel > :first-child {
+    flex: 0 0 auto;
+    min-height: 3.6rem;
+    padding: .75rem 1rem;
+  }
+  body.theme-lineageos24 .lineage-receipt-preview {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+    align-items: flex-start;
+    justify-content: center;
+    padding: .65rem .5rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.theme-lineageos24 .lineage-receipt-paper {
+    flex: 0 0 auto;
+    width: min(100%, 80mm);
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: .15rem;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 9%);
+  }
+  body.theme-lineageos24 .lineage-receipt-document {
+    width: 80mm;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: clamp(.65rem, 3vw, 1.1rem);
+    margin: 0 auto;
+    overflow-wrap: anywhere;
+    font-size: .78rem;
+    line-height: 1.5;
+  }
+  body.theme-lineageos24 .lineage-receipt-document h2 {
+    font-size: 1.25rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  body.theme-lineageos24 .lineage-receipt-document table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: .76rem;
+  }
+  body.theme-lineageos24 .lineage-receipt-document th,
+  body.theme-lineageos24 .lineage-receipt-document td {
+    min-width: 0;
+    padding: .38rem .18rem;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+  body.theme-lineageos24 .lineage-receipt-document td:nth-child(2),
+  body.theme-lineageos24 .lineage-receipt-document th:nth-child(2) {
+    width: 19%;
+    text-align: center;
+  }
+  body.theme-lineageos24 .lineage-receipt-document td:nth-child(3),
+  body.theme-lineageos24 .lineage-receipt-document th:nth-child(3) {
+    width: 31%;
+  }
+  body.theme-lineageos24 .lineage-receipt-document .font-mono {
+    font-size: .72rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  body.theme-lineageos24 .lineage-receipt-document svg {
+    max-width: 100%;
+    height: auto;
+  }
+  body.theme-lineageos24 .lineage-purchase-receipt-document {
+    width: 100%;
+    max-width: 80mm;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: .85rem;
+    overflow-wrap: anywhere;
+  }
+  body.theme-lineageos24 .lineage-purchase-receipt-document table {
+    width: 100%;
+    table-layout: fixed;
+  }
+  body.theme-lineageos24 .lineage-purchase-receipt-document th,
+  body.theme-lineageos24 .lineage-purchase-receipt-document td {
+    min-width: 0;
+    padding-inline: .15rem;
+    overflow-wrap: anywhere;
+  }
+  body.theme-lineageos24 .lineage-receipt-modal-actions {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem;
+    padding: .65rem max(.75rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
+  }
+  body.theme-lineageos24 .lineage-receipt-modal-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.9rem;
+    padding: .65rem .45rem;
+    white-space: normal;
+    line-height: 1.25;
+    font-size: .82rem;
+  }
+  body.theme-lineageos24 .lineage-receipt-modal-panel > .border-t {
+    flex: 0 0 auto;
+    padding: .65rem max(.75rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
+  }
+}
+
+@media screen and (max-width: 380px) {
+  body.theme-lineageos24 .lineage-receipt-document {
+    font-size: .72rem;
+    padding: .6rem;
+  }
+  body.theme-lineageos24 .lineage-receipt-document .text-xl {
+    font-size: 1.1rem;
+  }
+  body.theme-lineageos24 .lineage-receipt-modal-actions button {
+    font-size: .76rem;
+  }
+}
