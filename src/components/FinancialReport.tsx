@@ -40,7 +40,6 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
   const purchaseReturns = usePosEntityRecords<any>('purchaseReturns');
   const auditLogs = usePosEntityRecords<any>('auditLogs');
   const expenses = usePosEntityRecords<any>('expenses');
-  const products = usePosEntityRecords<any>('products');
   const inventoryBatches = usePosEntityRecords<any>('inventoryBatches');
   const payrolls = usePosEntityRecords<any>('payroll');
   const journalEntries = usePosEntityRecords<any>('journalEntries');
