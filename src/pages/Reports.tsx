@@ -546,7 +546,7 @@ export default function Reports() {
                 activeMainTab === 'financial' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:bg-slate-200/50'
               }`}
             >
-              التقرير المالي الشامل
+              التقارير المالية المتقدمة
             </button>
           </div>
         </div>
