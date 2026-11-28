@@ -25,8 +25,8 @@ interface FinancialReportProps {
 export default function FinancialReport({ onViewReceipt, onViewPurchase }: FinancialReportProps) {
   const storeSettings = useSettings();
   const decimals = storeSettings.currencyDecimals ?? 2;
-  const [activeSubTab, setActiveSubTab] = useState<'trialBalance' | 'balanceSheet' | 'aging_cashflow' | 'invoices' | 'ledger' | 'audit'>(
-    'trialBalance'
+  const [activeSubTab, setActiveSubTab] = useState<'summary' | 'trialBalance' | 'balanceSheet' | 'aging_cashflow' | 'invoices' | 'ledger' | 'audit'>(
+    'summary'
   );
   const [dateFilter, setDateFilter] = useState<'today' | 'thisWeek' | 'thisMonth' | 'all' | 'custom'>('thisMonth');
   const [customStartDate, setCustomStartDate] = useState(format(new Date(), 'yyyy-MM-dd'));
@@ -369,6 +369,13 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
       <div className="p-4 border-b border-slate-200 bg-slate-50 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
         <div className="flex bg-slate-200/70 p-1 rounded-xl overflow-x-auto w-full lg:w-auto border border-slate-200">
           <button
+            onClick={() => setActiveSubTab('summary')}
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${activeSubTab === 'summary' ? 'bg-white text-indigo-600' : 'text-slate-600 hover:bg-slate-200'}`}
+          >
+            <Activity className="w-4 h-4 inline-block ml-1.5" />
+            الملخص
+          </button>
+          <button
             onClick={() => setActiveSubTab('trialBalance')}
             className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
               activeSubTab === 'trialBalance' ? 'bg-white text-indigo-600' : 'text-slate-600 hover:bg-slate-200'
@@ -465,6 +472,45 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6 bg-slate-50">
+        {activeSubTab === 'summary' && (
+          <div className="mx-auto max-w-6xl space-y-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              <h3 className="text-base font-black text-slate-900">الملخص المالي للفترة</h3>
+              <p className="mt-1 text-xs text-slate-500">نظرة سريعة على الإيرادات والتكاليف والسيولة والذمم. افتح التبويبات الأخرى للوصول إلى السجلات والتحليل المحاسبي التفصيلي.</p>
+              <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+                <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">صافي المبيعات دون الضريبة</p><p className="mt-1 text-lg font-black tabular-nums">{formatMoney(netSalesExclTax, storeSettings.currency, decimals)}</p></div>
+                <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">تكلفة البضاعة المباعة</p><p className="mt-1 text-lg font-black tabular-nums">{totalCOGS === null ? 'غير مكتملة' : formatMoney(totalCOGS, storeSettings.currency, decimals)}</p></div>
+                <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">المصروفات والرواتب</p><p className="mt-1 text-lg font-black tabular-nums">{formatMoney(totalExpenses + totalSalaries, storeSettings.currency, decimals)}</p></div>
+                <div className="rounded-lg bg-indigo-50 p-3"><p className="text-xs text-indigo-700">صافي الربح المحاسبي</p><p className={`mt-1 text-lg font-black tabular-nums ${netProfit === null ? 'text-amber-700' : netProfit >= 0 ? 'text-indigo-800' : 'text-rose-700'}`}>{netProfit === null ? 'غير مكتمل' : formatMoney(netProfit, storeSettings.currency, decimals)}</p></div>
+              </div>
+              {saleCostSummary.missingSnapshots > 0 && !serverReport && <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-800">تعذر اعتماد الربح لأن {saleCostSummary.missingSnapshots} بند بيع لا يحتوي على تكلفة تاريخية موثقة. لن نستخدم تكلفة المنتج الحالية بدلًا منها.</p>}
+            </div>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <section className="rounded-xl border border-slate-200 bg-white p-4">
+                <h4 className="mb-3 font-bold text-slate-800">الذمم والسيولة</h4>
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-center justify-between gap-3"><span className="text-slate-600">مستحقات العملاء</span><strong className="tabular-nums">{formatMoney(agingData.totalReceivables, storeSettings.currency, decimals)}</strong></div>
+                  <div className="flex items-center justify-between gap-3"><span className="text-slate-600">مستحقات الموردين</span><strong className="tabular-nums">{formatMoney(agingData.totalPayables, storeSettings.currency, decimals)}</strong></div>
+                  <div className="flex items-center justify-between gap-3"><span className="text-slate-600">صافي التدفق النقدي</span><strong className="tabular-nums">{formatMoney(cashFlowData.netCashFlow, storeSettings.currency, decimals)}</strong></div>
+                </div>
+              </section>
+              <section className="rounded-xl border border-slate-200 bg-white p-4">
+                <h4 className="mb-3 font-bold text-slate-800">ملخص أعمار الديون</h4>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="rounded-lg bg-slate-50 p-2"><span className="text-slate-500">حتى 30 يومًا</span><strong className="mt-1 block">{formatMoney(agingData.bucket0_30, storeSettings.currency, decimals)}</strong></div>
+                  <div className="rounded-lg bg-slate-50 p-2"><span className="text-slate-500">31–60 يومًا</span><strong className="mt-1 block">{formatMoney(agingData.bucket31_60, storeSettings.currency, decimals)}</strong></div>
+                  <div className="rounded-lg bg-slate-50 p-2"><span className="text-slate-500">61–90 يومًا</span><strong className="mt-1 block">{formatMoney(agingData.bucket61_90, storeSettings.currency, decimals)}</strong></div>
+                  <div className="rounded-lg bg-slate-50 p-2"><span className="text-slate-500">أكثر من 90 يومًا</span><strong className="mt-1 block">{formatMoney(agingData.bucket90Plus, storeSettings.currency, decimals)}</strong></div>
+                </div>
+              </section>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => setActiveSubTab('trialBalance')} className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white">عرض قائمة الدخل وميزان المراجعة</button>
+              <button onClick={() => setActiveSubTab('aging_cashflow')} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700">تفاصيل الديون والتدفق النقدي</button>
+              <button onClick={() => setActiveSubTab('ledger')} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700">فتح دفتر الأستاذ</button>
+            </div>
+          </div>
+        )}
         {activeSubTab === 'trialBalance' && (
           <div className="space-y-6 tabular-nums">
             <div className="flex justify-between items-center">
