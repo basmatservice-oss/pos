@@ -2718,3 +2718,289 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     font-size: .76rem;
   }
 }
+
+
+/* Cross-theme responsive layout: inventory actions and point-of-sale workspace.
+   These rules intentionally depend on page structure, not on a color theme. */
+.lineage-inventory-page,
+.lineage-pos-page {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.lineage-inventory-page .lineage-page-header {
+  align-items: center;
+  gap: 1rem;
+}
+.lineage-inventory-page .lineage-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .6rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.lineage-inventory-page .lineage-page-header__actions > button,
+.lineage-inventory-page .lineage-page-header__actions > label {
+  min-height: 2.75rem;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.lineage-inventory-page .lineage-page-header__actions > button:focus-visible,
+.lineage-inventory-page .lineage-page-header__actions > label:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.lineage-inventory-page .lineage-page-header__actions > button:active {
+  transform: translateY(1px);
+}
+.lineage-inventory-page > .mb-4.flex {
+  flex-wrap: wrap;
+}
+.lineage-inventory-page > .mb-4.flex > button {
+  min-height: 2.8rem;
+}
+.lineage-inventory-page > .mb-4.grid > div {
+  min-width: 0;
+}
+.lineage-inventory-page .flex.min-h-\[24rem\] {
+  min-width: 0;
+}
+.lineage-inventory-page .flex.min-h-\[24rem\] > .p-4.border-b {
+  align-items: center;
+}
+.lineage-inventory-page .flex.min-h-\[24rem\] > .p-4.border-b form {
+  width: 100%;
+  max-width: 34rem;
+  min-width: min(100%, 15rem);
+}
+.lineage-inventory-page .flex.min-h-\[24rem\] > .p-4.border-b > div:last-child {
+  justify-content: flex-start;
+}
+.lineage-inventory-page table button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+}
+
+.lineage-pos-page {
+  overflow: hidden;
+}
+.lineage-pos-page > .lineage-pos-products {
+  min-width: 0;
+  min-height: 0;
+}
+.lineage-pos-page .lineage-pos-product-card {
+  min-width: 0;
+  min-height: 9.25rem;
+  overflow: hidden;
+}
+.lineage-pos-page .lineage-pos-product-card > * {
+  max-width: 100%;
+}
+.lineage-pos-page .lineage-pos-cart-panel {
+  min-width: 0;
+}
+.lineage-pos-page .lineage-pos-cart-panel > .flex-1 {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+@media (min-width: 768px) {
+  .lineage-pos-page {
+    flex-direction: row;
+  }
+  .lineage-pos-page > .lineage-pos-products {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .lineage-pos-page > .lineage-pos-cart-panel {
+    flex: 0 0 clamp(22rem, 34vw, 29rem);
+    width: clamp(22rem, 34vw, 29rem);
+    height: 100%;
+    max-height: 100%;
+  }
+}
+@media (max-width: 767px) {
+  .lineage-inventory-page {
+    padding-inline: .7rem;
+  }
+  .lineage-inventory-page .lineage-page-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .lineage-inventory-page .lineage-page-header__identity {
+    width: 100%;
+    min-width: 0;
+  }
+  .lineage-inventory-page .lineage-page-header__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    width: 100%;
+    gap: .5rem;
+  }
+  .lineage-inventory-page .lineage-page-header__actions > button,
+  .lineage-inventory-page .lineage-page-header__actions > label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 3rem;
+    padding: .55rem .45rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+    font-size: .78rem;
+    overflow-wrap: anywhere;
+  }
+  .lineage-inventory-page .lineage-page-header__actions svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: 0 0 auto;
+  }
+  .lineage-inventory-page > .mb-4.flex {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .lineage-inventory-page > .mb-4.flex > button {
+    justify-content: center;
+    min-width: 0;
+    padding-inline: .6rem;
+  }
+  .lineage-inventory-page .flex.min-h-\[24rem\] {
+    min-height: 22rem;
+  }
+  .lineage-inventory-page .flex.min-h-\[24rem\] > .p-4.border-b {
+    gap: .75rem;
+    padding: .8rem;
+  }
+  .lineage-inventory-page .flex.min-h-\[24rem\] > .p-4.border-b > div:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem;
+    width: 100%;
+  }
+  .lineage-inventory-page .flex.min-h-\[24rem\] > .p-4.border-b > div:last-child > button {
+    min-height: 2.65rem;
+  }
+  .lineage-pos-page {
+    display: grid !important;
+    grid-template-rows: minmax(0, 1fr) minmax(17rem, 43dvh);
+    gap: 0;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .lineage-pos-page > .lineage-pos-products {
+    display: flex;
+    flex: initial;
+    min-height: 0;
+    height: 100%;
+    padding: .55rem .65rem .35rem;
+    overflow: hidden;
+  }
+  .lineage-pos-page .lineage-pos-toolbar {
+    min-height: 3.5rem;
+    margin-bottom: .5rem;
+    padding: .55rem .75rem;
+  }
+  .lineage-pos-page .lineage-pos-toolbar h1 {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  .lineage-pos-page .lineage-pos-toolbar .lineage-pos-shift-state {
+    padding: .4rem .55rem;
+    font-size: .68rem;
+  }
+  .lineage-pos-page > .lineage-pos-products > .mb-3.flex,
+  .lineage-pos-page > .lineage-pos-products > .mb-3.flex-wrap {
+    gap: .45rem;
+    margin-bottom: .5rem;
+  }
+  .lineage-pos-page .lineage-pos-products form {
+    min-width: 0;
+  }
+  .lineage-pos-page .lineage-pos-products form input {
+    min-height: 2.8rem;
+    padding-block: .65rem;
+  }
+  .lineage-pos-page .lineage-pos-products > .flex.gap-2.overflow-x-auto {
+    gap: .4rem;
+    margin-bottom: .45rem;
+    padding-bottom: .35rem;
+  }
+  .lineage-pos-page .lineage-pos-products > .flex.gap-2.overflow-x-auto button {
+    min-height: 2.35rem;
+    padding: .45rem .75rem;
+    font-size: .75rem;
+  }
+  .lineage-pos-page .lineage-pos-products > .min-h-0.flex-1 {
+    min-height: 0;
+    flex: 1 1 0;
+    padding-inline: 0;
+  }
+  .lineage-pos-page .lineage-pos-products > .min-h-0.flex-1 > .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .45rem;
+  }
+  .lineage-pos-page .lineage-pos-product-card {
+    min-height: 7.3rem;
+    padding: .5rem .35rem;
+    border-radius: .9rem;
+  }
+  .lineage-pos-page .lineage-pos-product-card > div:first-child {
+    width: 2.45rem;
+    height: 2.45rem;
+    margin-bottom: .35rem;
+  }
+  .lineage-pos-page .lineage-pos-product-card h3 {
+    font-size: .72rem;
+    line-height: 1.25;
+    margin-bottom: .25rem;
+  }
+  .lineage-pos-page .lineage-pos-product-card p {
+    font-size: .75rem;
+  }
+  .lineage-pos-page > .lineage-pos-cart-panel {
+    display: flex;
+    flex: initial;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    border-radius: 1rem 1rem 0 0;
+    border-inline: 1px solid var(--app-border, #d1d5db);
+    border-bottom: 0;
+  }
+  .lineage-pos-page .lineage-pos-cart-panel > :first-child {
+    min-height: 3.15rem;
+    padding: .55rem .75rem;
+  }
+  .lineage-pos-page .lineage-pos-cart-panel > .flex-1 {
+    min-height: 0;
+    padding: .55rem .7rem;
+  }
+  .lineage-pos-page .lineage-pos-cart-panel .lineage-pos-cart-item {
+    padding: .55rem;
+  }
+  .lineage-pos-page .lineage-pos-cart-panel .lineage-pos-cart-item h4 {
+    font-size: .78rem;
+  }
+}
+@media (max-width: 390px) {
+  .lineage-pos-page {
+    grid-template-rows: minmax(0, 1fr) minmax(16rem, 44dvh);
+  }
+  .lineage-pos-page .lineage-pos-products > .min-h-0.flex-1 > .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lineage-pos-page .lineage-pos-product-card {
+    min-height: 6.7rem;
+  }
+  .lineage-inventory-page .lineage-page-header__actions {
+    gap: .4rem;
+  }
+}
