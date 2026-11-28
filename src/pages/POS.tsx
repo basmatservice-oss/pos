@@ -1569,7 +1569,7 @@ export default function POS() {
             </div>
 
             <div className="lineage-receipt-preview flex-1 overflow-y-auto p-4 bg-slate-100 flex justify-center custom-scrollbar">
-              <div className="bg-white border border-slate-200">
+              <div className="lineage-receipt-paper bg-white border border-slate-200">
                 <ReceiptComponent
                   ref={receiptRef}
                   order={completedOrder.order}
