@@ -59,6 +59,8 @@ export default function Reports() {
   const [activeMainTab, setActiveMainTab] = useState<'overview' | 'products' | 'operations' | 'financial'>('overview');
   const [productReportMode, setProductReportMode] = useState<'all' | 'selected'>('all');
   const [selectedReportProductIds, setSelectedReportProductIds] = useState<number[]>([]);
+  const [showOverviewDetails, setShowOverviewDetails] = useState(false);
+  const [showProductDetails, setShowProductDetails] = useState(false);
   const orders = usePosEntityRecords<any>('orders');
   const orderItems = usePosEntityRecords<any>('orderItems');
   const returns = usePosEntityRecords<any>('returns');
@@ -609,6 +611,14 @@ export default function Reports() {
             </div>
           )}
 
+          <section className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">صافي المبيعات</p><p className="mt-1 text-lg font-black tabular-nums">{formatNumber(stats.totalRevenueExclVat, decimals)} <span className="text-xs">{storeSettings.currency}</span></p></div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">إجمالي التحصيل</p><p className="mt-1 text-lg font-black tabular-nums">{formatNumber(stats.netCollectedInclVat, decimals)} <span className="text-xs">{storeSettings.currency}</span></p></div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">المصروفات والرواتب</p><p className="mt-1 text-lg font-black tabular-nums">{formatNumber(stats.totalExpenses + stats.totalPayrolls, decimals)} <span className="text-xs">{storeSettings.currency}</span></p></div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">صافي الربح</p><p className={`mt-1 text-lg font-black tabular-nums ${stats.netProfit === null ? 'text-amber-700' : stats.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>{stats.netProfit === null ? 'غير مكتمل' : formatNumber(stats.netProfit, decimals) + ' ' + storeSettings.currency}</p></div>
+          </section>
+          <details className="mb-4 overflow-hidden rounded-xl border border-slate-200 bg-white" open={showOverviewDetails} onToggle={(event) => setShowOverviewDetails((event.currentTarget as HTMLDetailsElement).open)}>
+            <summary className="cursor-pointer list-none px-4 py-3 text-sm font-bold text-indigo-700 marker:hidden">عرض التفاصيل المالية وطرق التحصيل</summary>
           {/* Primary financial summary table */}
           <section className="mb-4 overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div className="border-b border-slate-200 bg-slate-50 px-4 py-3">
@@ -632,6 +642,7 @@ export default function Reports() {
               </table>
             </div>
           </section>
+          </details>
 
           {stats.missingCostSnapshotCount > 0 && (
             <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-800">
@@ -988,6 +999,8 @@ export default function Reports() {
             <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">تكلفة الأصناف</p><p className="mt-1 text-lg font-black">{productReportTotals.missingCostSnapshots > 0 ? 'غير مكتملة' : formatNumber(productReportTotals.cost, decimals)} {productReportTotals.missingCostSnapshots > 0 ? '' : storeSettings.currency}</p></div>
             <div className="rounded-xl bg-emerald-50 p-3"><p className="text-xs text-emerald-700">الربح الإجمالي</p><p className="mt-1 text-lg font-black text-emerald-700">{productReportTotals.missingCostSnapshots > 0 ? 'غير مكتمل' : formatNumber(productReportTotals.profit, decimals)} {productReportTotals.missingCostSnapshots > 0 ? '' : storeSettings.currency}</p></div>
           </div>
+          <details className="overflow-hidden rounded-xl border border-slate-200" open={showProductDetails} onToggle={(event) => setShowProductDetails((event.currentTarget as HTMLDetailsElement).open)}>
+            <summary className="cursor-pointer bg-slate-50 px-4 py-3 text-sm font-bold text-indigo-700">تفاصيل الأصناف ({operationalProductRows.length}) — الكميات والمبيعات والتكلفة والربح</summary>
           <div className="overflow-x-auto rounded-xl border border-slate-200">
             <table className="w-full min-w-[760px] text-right text-sm">
               <thead className="bg-slate-50 text-xs text-slate-600">
@@ -1010,6 +1023,7 @@ export default function Reports() {
               </tbody>
             </table>
           </div>
+          </details>
           {productReportTotals.missingCostSnapshots > 0 && (
             <p className="text-xs leading-6 text-amber-700">هناك {productReportTotals.missingCostSnapshots} أصناف لا تتوفر لبعض مبيعاتها تكلفة تاريخية موثقة؛ لذلك لم نحسب ربحها بدل استخدام التكلفة الحالية.</p>
           )}
