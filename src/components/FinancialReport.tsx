@@ -15,6 +15,7 @@ import { FileText, Activity, BookOpen, Calendar, Receipt, Scale, Download, Clock
 import { apiService } from '../services/apiService';
 import { useSettings } from '../hooks/useSettings';
 import { formatMoney, formatNumber } from '../utils/format';
+import { getImmutableSaleLineCostTotal } from '../utils/salesCostSnapshot.js';
 
 interface FinancialReportProps {
   onViewReceipt?: (order: Order) => void;
@@ -161,20 +162,21 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
   const netVatPayable = serverReport ? Number(serverReport.netVatPayable) : salesVat - returnsVat;
 
   const validOrderIds = new Set(validOrders.map((o) => o.id));
-  const productMap = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
-
-  const grossCOGS = orderItems
+  const saleCostSummary = orderItems
     .filter((item) => validOrderIds.has(item.orderId))
-    .reduce((sum, item) => {
-      const cost =
-        item.costPriceAtTimeOfSale !== undefined && item.costPriceAtTimeOfSale !== null
-          ? Number(item.costPriceAtTimeOfSale)
-          : Number(productMap.get(item.productId)?.costPrice || 0);
-      return sum + cost * Number(item.quantity || 0);
-    }, 0);
+    .reduce((summary, item) => {
+      const lineCost = getImmutableSaleLineCostTotal(item);
+      if (lineCost === null) summary.missingSnapshots += 1;
+      else summary.cost += lineCost;
+      return summary;
+    }, { cost: 0, missingSnapshots: 0 });
 
   const returnedCOGS = filteredReturns.reduce((sum, r) => sum + Number(r.totalCostReversed || 0), 0);
-  const totalCOGS = serverReport ? Number(serverReport.netCogs) : Math.max(0, grossCOGS - returnedCOGS);
+  const totalCOGS = serverReport
+    ? Number(serverReport.netCogs)
+    : saleCostSummary.missingSnapshots > 0
+    ? null
+    : Math.max(0, saleCostSummary.cost - returnedCOGS);
   const totalExpenses = serverReport ? Number(serverReport.operatingExpenses) : filteredExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
   const totalSalaries = serverReport ? Number(serverReport.payrollExpenses) : filteredPayrolls.reduce((sum, p) => sum + Number(p.netSalary || 0), 0);
 
@@ -200,6 +202,8 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
 
   const netProfit = serverReport
     ? Number(serverReport.netProfit)
+    : totalCOGS === null
+    ? null
     : netSalesExclTax - totalCOGS - totalExpenses - totalSalaries - stocktakeAdjustments;
 
   // Double-entry General Ledger lines
@@ -358,9 +362,9 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
     <div className="lineage-financial-report reports-workspace flex flex-col h-full bg-white rounded-2xl border border-slate-200 overflow-hidden" dir="rtl">
       <div className="grid grid-cols-2 gap-2 border-b border-slate-200 p-3 lg:grid-cols-4">
         <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">صافي الإيرادات دون الضريبة</p><p className="mt-1 text-base font-black tabular-nums">{formatMoney(netSalesExclTax, storeSettings.currency, decimals)}</p></div>
-        <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">تكلفة البضاعة المباعة</p><p className="mt-1 text-base font-black tabular-nums">{formatMoney(totalCOGS, storeSettings.currency, decimals)}</p></div>
+        <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">تكلفة البضاعة المباعة</p><p className="mt-1 text-base font-black tabular-nums">{totalCOGS === null ? 'غير مكتملة' : formatMoney(totalCOGS, storeSettings.currency, decimals)}</p>{saleCostSummary.missingSnapshots > 0 && !serverReport && <p className="mt-1 text-xs text-amber-700">{saleCostSummary.missingSnapshots} بند بيع بلا تكلفة تاريخية موثقة</p>}</div>
         <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">المصروفات والرواتب</p><p className="mt-1 text-base font-black tabular-nums">{formatMoney(totalExpenses + totalSalaries, storeSettings.currency, decimals)}</p></div>
-        <div className="rounded-xl bg-indigo-50 p-3"><p className="text-xs text-indigo-700">صافي الربح المحاسبي</p><p className={`mt-1 text-base font-black tabular-nums ${netProfit >= 0 ? 'text-indigo-800' : 'text-rose-700'}`}>{formatMoney(netProfit, storeSettings.currency, decimals)}</p></div>
+        <div className="rounded-xl bg-indigo-50 p-3"><p className="text-xs text-indigo-700">صافي الربح المحاسبي</p><p className={`mt-1 text-base font-black tabular-nums ${netProfit === null ? 'text-amber-700' : netProfit >= 0 ? 'text-indigo-800' : 'text-rose-700'}`}>{netProfit === null ? 'غير مكتمل' : formatMoney(netProfit, storeSettings.currency, decimals)}</p></div>
       </div>
       {/* Header & Tabs */}
       <div className="p-4 border-b border-slate-200 bg-slate-50 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
@@ -481,10 +485,10 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
                 <tbody className="divide-y divide-slate-100">
                   <tr><td className="px-4 py-3 font-semibold">صافي المبيعات بدون ضريبة</td><td className="px-4 py-3 font-black">{formatNumber(netSalesExclTax, decimals)} {storeSettings.currency}</td><td className="px-4 py-3 text-xs text-slate-500">بعد فصل ضريبة القيمة المضافة والمرتجعات</td></tr>
                   <tr><td className="px-4 py-3 font-semibold">صافي ضريبة القيمة المضافة</td><td className="px-4 py-3 font-black">{formatNumber(netVatPayable, decimals)} {storeSettings.currency}</td><td className="px-4 py-3 text-xs text-slate-500">حساب الضريبة المستحقة</td></tr>
-                  <tr><td className="px-4 py-3 font-semibold">تكلفة المبيعات (COGS)</td><td className="px-4 py-3 font-black">{formatNumber(totalCOGS, decimals)} {storeSettings.currency}</td><td className="px-4 py-3 text-xs text-slate-500">تعتمد على تكلفة البيع التاريخية</td></tr>
+                  <tr><td className="px-4 py-3 font-semibold">تكلفة المبيعات (COGS)</td><td className="px-4 py-3 font-black">{totalCOGS === null ? 'غير مكتملة' : formatNumber(totalCOGS, decimals) + ' ' + storeSettings.currency}</td><td className="px-4 py-3 text-xs text-slate-500">تعتمد على تكلفة البيع التاريخية الموثقة</td></tr>
                   <tr><td className="px-4 py-3 font-semibold">المصروفات وتسوية الجرد</td><td className="px-4 py-3 font-black">{formatNumber(totalExpenses + stocktakeAdjustments, decimals)} {storeSettings.currency}</td><td className="px-4 py-3 text-xs text-slate-500">مصروفات الفترة وتسويات الجرد</td></tr>
                   <tr><td className="px-4 py-3 font-semibold">الرواتب والأجور</td><td className="px-4 py-3 font-black">{formatNumber(totalSalaries, decimals)} {storeSettings.currency}</td><td className="px-4 py-3 text-xs text-slate-500">الرواتب المسجلة للفترة</td></tr>
-                  <tr className="bg-slate-50"><td className="px-4 py-3 font-black">صافي الربح المحاسبي</td><td className="px-4 py-3 font-black text-indigo-700">{formatMoney(netProfit, storeSettings.currency, decimals)}</td><td className="px-4 py-3 text-xs text-slate-500">بدون ضريبة القيمة المضافة</td></tr>
+                  <tr className="bg-slate-50"><td className="px-4 py-3 font-black">صافي الربح المحاسبي</td><td className="px-4 py-3 font-black text-indigo-700">{netProfit === null ? 'غير مكتمل' : formatMoney(netProfit, storeSettings.currency, decimals)}</td><td className="px-4 py-3 text-xs text-slate-500">بدون ضريبة القيمة المضافة؛ لا يعرض عند نقص التكلفة التاريخية</td></tr>
                   <tr><td className="px-4 py-3 font-semibold">قيمة المخزون الحالية ({storeSettings.inventoryValuationMethod === 'weighted_average' ? 'المتوسط المرجح' : 'FIFO'})</td><td className="px-4 py-3 font-black">{formatMoney(inventoryCostValue, storeSettings.currency, decimals)}</td><td className="px-4 py-3 text-xs text-slate-500">تقييم المخزون الحالي بالتكلفة</td></tr>
                 </tbody>
               </table>
