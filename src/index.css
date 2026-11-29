@@ -246,12 +246,12 @@ body.theme-playful {
 
 
 /* Native Android standalone: compact touch-first shell and safe-area navigation. */
-.android-standalone-shell {
+.android-app-shell {
   height: 100dvh;
   min-height: 0;
   padding-bottom: 0;
 }
-.android-standalone-content {
+.android-app-content {
   min-height: 0;
   background: var(--app-bg);
   overscroll-behavior-y: contain;
@@ -263,21 +263,21 @@ body.theme-playful {
   padding-top: 0.45rem;
   flex: 0 0 auto;
 }
-.android-standalone-shell button,
-.android-standalone-shell a,
-.android-standalone-shell input,
-.android-standalone-shell select,
-.android-standalone-shell textarea {
+.android-app-shell button,
+.android-app-shell a,
+.android-app-shell input,
+.android-app-shell select,
+.android-app-shell textarea {
   touch-action: manipulation;
 }
-.android-standalone-shell input,
-.android-standalone-shell select,
-.android-standalone-shell textarea {
+.android-app-shell input,
+.android-app-shell select,
+.android-app-shell textarea {
   max-width: 100%;
 }
 @media (max-width: 640px) {
-  .android-standalone-content table { min-width: 560px; }
-  .android-standalone-content .overflow-x-auto { max-width: 100%; }
+  .android-app-content table { min-width: 560px; }
+  .android-app-content .overflow-x-auto { max-width: 100%; }
 }
 
 /* Dedicated launcher surface */
