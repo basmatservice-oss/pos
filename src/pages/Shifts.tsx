@@ -509,7 +509,7 @@ export default function Shifts() {
               </div>
 
               {/* Shift Cash Movements Table */}
-              <div className="border border-slate-200 rounded-xl overflow-hidden flex-1">
+              <div className="border border-slate-200 rounded-xl overflow-x-auto flex-1">
                 <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
                   <span className="text-xs font-bold text-slate-700">
                     حركات السحب والإيداع النقدي خلال الوردية ({shiftMovements.length})
