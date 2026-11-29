@@ -3124,7 +3124,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     bottom: calc(4.25rem + env(safe-area-inset-bottom) + .35rem);
     width: auto;
     height: min(68dvh, 42rem);
-    max-height: calc(100dvh - 5.25rem - env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 5.25rem - env(safe-area-inset-top) - env(safe-area-inset-bottom) - .5rem);
     min-height: 0;
     flex: none;
     overflow: hidden;
@@ -3187,9 +3187,6 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
   .lineage-pos-cart-summary button {
     min-height: 3.7rem;
     border: 1px solid rgb(255 255 255 / 20%);
-  }
-  .lineage-pos-cart-panel.is-open ~ .lineage-pos-cart-summary {
-    display: none;
   }
   .lineage-pos-cart-panel.is-open .lineage-pos-cart-footer {
     max-height: 48%;
@@ -3349,7 +3346,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     bottom: calc(4.25rem + env(safe-area-inset-bottom) + .35rem);
     width: auto;
     height: min(68dvh, 42rem);
-    max-height: calc(100dvh - 5.25rem - env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 5.25rem - env(safe-area-inset-top) - env(safe-area-inset-bottom) - .5rem);
     min-height: 0;
     flex: none;
     border-radius: 1.35rem;
