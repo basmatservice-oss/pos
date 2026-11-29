@@ -1962,7 +1962,7 @@ body.theme-lineageos24 .lineage-pos-cart-item {
 
 
 /* LineageOS 24 dedicated phone sales shell */
-body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-shell {
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell {
   background: var(--md-surface, #f6f6fb);
 }
 body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-app {
@@ -3377,7 +3377,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 
 
 /* Dedicated mobile-sales shell: reserve system insets and keep checkout reachable. */
-.lineage-mobile-shell.android-mobile-shell .lineage-mobile-shell {
+.lineage-mobile-shell.android-mobile-shell {
   box-sizing: border-box;
   width: 100%;
   height: 100dvh;
@@ -3407,7 +3407,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
   bottom: calc(4.25rem + env(safe-area-inset-bottom) + .45rem);
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .lineage-mobile-shell.android-mobile-shell .lineage-mobile-shell { align-items: stretch; }
+  .lineage-mobile-shell.android-mobile-shell { align-items: stretch; }
   .lineage-mobile-shell.android-mobile-shell .lineage-mobile-app {
     width: 100%;
     max-width: none;
