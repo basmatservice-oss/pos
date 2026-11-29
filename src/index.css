@@ -3550,3 +3550,20 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     padding: .5rem;
   }
 }
+
+
+/* Android: keep long modal content and its actions reachable on short viewports. */
+.android-app-shell .lineage-dialog-backdrop {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.android-app-shell .lineage-dialog-panel {
+  min-height: 0;
+  max-height: calc(100dvh - 2rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
