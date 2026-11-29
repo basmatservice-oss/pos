@@ -38,8 +38,8 @@ test('Android reports expose PDF and CSV exports through the native document bri
   const utility = read('../src/utils/reportExport.ts');
   const native = read('../src/native/posDocumentPrint.ts');
   const plugin = read('../native/android/PosDocumentPrintPlugin.kt');
-  assert.match(actions, /> PDF</);
-  assert.match(actions, /> CSV</);
+  assert.match(actions, /FileText[\\s\\S]*PDF/);
+  assert.match(actions, /Download[\\s\\S]*CSV/);
   assert.match(utility, /saveCsvContent/);
   assert.match(utility, /exportReportSectionCsv/);
   assert.match(utility, /exportReportSectionPdf/);
