@@ -3,7 +3,7 @@
 ## Scope
 
 - Work branch: `packaging/capacitor-electron22-win7-android8`
-- Baseline branch head at start of this work: `3c38d95a2088e61e6f4873c1af709efc965515ff`
+- Baseline branch head at start of this work: `3c38d95`
 - `main` is not modified.
 - Android client and standalone interfaces are in scope.
 - Desktop UI, database schema, inventory costing, sales logic, permissions, and accounting rules remain out of scope.
