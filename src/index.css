@@ -3570,7 +3570,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 
 
 /* Full-height workspace pages own vertical scrolling to prevent nested shell scrolling. */
-.android-app-content:has(> :is(lineage-inventory-page, lineage-reports-page, lineage-purchases-page, lineage-returns-page, lineage-customers-page, lineage-expenses-page, lineage-suppliers-page, lineage-employees-page, lineage-attendance-page, lineage-shifts-page, lineage-dashboard-page, lineage-apps-page)) {
+.android-app-content:has(> :is(.lineage-inventory-page, .lineage-reports-page, .lineage-purchases-page, .lineage-returns-page, .lineage-customers-page, .lineage-expenses-page, .lineage-suppliers-page, .lineage-employees-page, .lineage-attendance-page, .lineage-shifts-page, .lineage-dashboard-page, .lineage-apps-page)) {
   overflow-y: hidden;
   overscroll-behavior-y: none;
 }
