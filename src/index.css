@@ -3529,3 +3529,24 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     border-radius: 0;
   }
 }
+
+
+/* Short Android landscape screens: keep the complete checkout footer reachable. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .android-app-shell .lineage-pos-cart-panel .lineage-pos-cart-footer {
+    flex: 0 1 auto !important;
+    min-height: 0;
+    max-height: 56%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: .55rem;
+  }
+  .android-app-shell .lineage-pos-cart-panel .lineage-pos-cart-footer .grid.grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .android-app-shell .lineage-pos-cart-panel .lineage-pos-cart-item {
+    padding: .5rem;
+  }
+}
