@@ -41,7 +41,7 @@ class PosDocumentPrintPlugin : Plugin() {
                     put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
-                val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                val uri = resolver.insert(MediaStore.Files.getContentUri("external"), values)
                     ?: throw IllegalStateException("تعذر إنشاء ملف CSV في التنزيلات")
                 resolver.openOutputStream(uri)?.use { output ->
                     output.write(content.toByteArray(Charsets.UTF_8))
