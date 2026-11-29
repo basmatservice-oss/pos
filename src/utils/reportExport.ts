@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 import { posDocumentPrint } from '../native/posDocumentPrint';
 
 type CellValue = string | number | boolean | null | undefined;
@@ -6,6 +7,16 @@ export type ReportBusinessInfo = { name?: string; address?: string; phone?: stri
 
 const cleanFileName = (value: string): string =>
   value.trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '_').slice(0, 90) || 'report';
+
+const reportMetadata = (element: HTMLElement, attribute: string): string => {
+  const ownValue = element.getAttribute(attribute);
+  if (ownValue) return ownValue;
+  const values = Array.from(element.querySelectorAll<HTMLElement>(`[${attribute}]`))
+    .map((node) => node.getAttribute(attribute) || '')
+    .filter(Boolean);
+  return Array.from(new Set(values)).join(' | ');
+};
+
 
 export async function saveCsvContent(title: string, content: string): Promise<void> {
   const fileName = `${cleanFileName(title)}_${new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').replace('Z', '')}.csv`;
@@ -42,8 +53,8 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
     ['الهاتف', business?.phone || ''],
     ['الرقم الضريبي', business?.taxNumber || ''],
     ['تاريخ التصدير', new Date().toLocaleString()],
-    ['الفترة', element.getAttribute('data-report-period') || 'غير محددة'],
-    ['الفلاتر', element.getAttribute('data-report-filters') || ''],
+    ['الفترة', reportMetadata(element, 'data-report-period') || 'غير محددة'],
+    ['الفلاتر', reportMetadata(element, 'data-report-filters')],
     []
   ];
   const tables = Array.from(element.querySelectorAll('table'));
@@ -93,8 +104,8 @@ const buildPrintDocument = (title: string, element: HTMLElement, business?: Repo
     .map((href) => `<link rel="stylesheet" href="${href.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`)
     .join('');
   const inlineStyles = Array.from(document.querySelectorAll('style')).map((style) => style.outerHTML).join('');
-  const period = escapeHtml(element.getAttribute('data-report-period') || '');
-  const filters = escapeHtml(element.getAttribute('data-report-filters') || '');
+  const period = escapeHtml(reportMetadata(element, 'data-report-period'));
+  const filters = escapeHtml(reportMetadata(element, 'data-report-filters'));
   const businessDetails = [business?.name, business?.address, business?.phone, business?.taxNumber ? 'الرقم الضريبي: ' + business.taxNumber : ''].filter(Boolean).map((value) => escapeHtml(String(value))).join(' | ');
   const safeTitle = escapeHtml(title);
   const wideReport = Array.from(element.querySelectorAll('table')).some((table) => table.querySelectorAll('thead th').length >= 8);
