@@ -139,3 +139,31 @@ test('Android sales and purchase receipt previews preserve thermal width and rem
   assert.match(css, /\.android-app-shell \.lineage-receipt-document,[\s\S]*?\.android-app-shell \.lineage-purchase-receipt-document[\s\S]*?max-width:\s*80mm/);
   assert.match(css, /\.android-app-shell \.lineage-receipt-modal-actions button[\s\S]*?min-height:\s*2\.85rem/);
 });
+
+
+test('every operational report section containing tables has its own PDF/CSV export action', () => {
+  const operational = read('../src/components/OperationalReports.tsx');
+  const sections = operational.split('<div className={section} data-report-section').slice(1);
+  const tabularSections = sections.filter((section) => {
+    const end = section.indexOf('<div className={section} data-report-section');
+    const content = end >= 0 ? section.slice(0, end) : section;
+    return /<table/.test(content);
+  });
+  assert.ok(tabularSections.length >= 14, 'expected the detailed operational report sections to remain present');
+  for (const section of tabularSections) {
+    const end = section.indexOf('<div className={section} data-report-section');
+    const content = end >= 0 ? section.slice(0, end) : section;
+    assert.match(content, /ReportExportActions/, 'tabular operational report section is missing PDF/CSV export');
+  }
+});
+
+test('each financial report subtab selects its own export title and exports only the active report section', () => {
+  const financial = read('../src/components/FinancialReport.tsx');
+  for (const key of ['summary', 'trialBalance', 'balanceSheet', 'aging_cashflow', 'invoices', 'ledger', 'audit']) {
+    assert.match(financial, new RegExp(key + ':'));
+  }
+  assert.match(financial, /activeSubTab === 'summary'/);
+  assert.match(financial, /activeSubTab === 'trialBalance'/);
+  assert.match(financial, /data-report-section data-report-period/);
+  assert.match(financial, /title=\{\(\{/);
+});
