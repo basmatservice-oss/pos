@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build-android:
-    name: Build Android 8-16 APKs
+    name: Build Android 12-16 APK
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout packaging branch
@@ -123,31 +123,10 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/SmartPOS-Android-Modern-12-16.apk
           sha256sum artifacts/SmartPOS-Android-Modern-12-16.apk
 
-      - name: Build legacy Android web assets (Android 8-11)
-        run: |
-          npm run build:native:legacy
-          npm run test:native-bundle
-          npm run test:android-legacy-bundle
-          npx cap sync android
-
-      - name: Build legacy Android APK (Android 8-11)
-        working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
-
-      - name: Save legacy Android APK and verify distinct outputs
-        shell: bash
-        run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/SmartPOS-Android-Compatible-8-11.apk
-          MODERN_SHA=$(sha256sum artifacts/SmartPOS-Android-Modern-12-16.apk | cut -d ' ' -f 1)
-          LEGACY_SHA=$(sha256sum artifacts/SmartPOS-Android-Compatible-8-11.apk | cut -d ' ' -f 1)
-          echo "Modern Android APK SHA256: $MODERN_SHA"
-          echo "Compatible Android APK SHA256: $LEGACY_SHA"
-          test "$MODERN_SHA" != "$LEGACY_SHA"
-
       - name: Upload Android APKs
         uses: actions/upload-artifact@v4
         with:
-          name: smartpos-android-apks
+          name: smartpos-android-apk
           path: artifacts/*.apk
           if-no-files-found: error
           retention-days: 30
