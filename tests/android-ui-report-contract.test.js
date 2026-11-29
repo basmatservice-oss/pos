@@ -168,13 +168,13 @@ test('Android responsive layout and all six themes share the same structural she
     assert.match(css, new RegExp('\\.theme-' + theme + '\\b'));
     assert.ok(themeManager.includes(theme), 'theme is missing from the theme manager: ' + theme);
   }
-  assert.match(themeManager, /body\\.classList\\.add/);
-  assert.match(css, /\\.android-app-shell/);
-  assert.match(css, /@media \\(max-width: 380px\\)/);
-  assert.match(css, /@media \\(max-width: 390px\\)/);
-  assert.match(css, /@media \\(max-width: 640px\\) and \\(max-height: 720px\\)/);
-  assert.match(css, /@media \\(orientation: landscape\\) and \\(max-height: 600px\\)/);
-  assert.match(css, /@media \\(min-width: 768px\\) and \\(max-width: 1023px\\)/);
+  assert.match(themeManager, /body\.classList\.add/);
+  assert.match(css, /\.android-app-shell/);
+  assert.match(css, /@media \(max-width: 380px\)/);
+  assert.match(css, /@media \(max-width: 390px\)/);
+  assert.match(css, /@media \(max-width: 640px\) and \(max-height: 720px\)/);
+  assert.match(css, /@media \(orientation: landscape\) and \(max-height: 600px\)/);
+  assert.match(css, /@media \(min-width: 768px\) and \(max-width: 1023px\)/);
 });
 
 test('each financial report subtab selects its own export title and exports only the active report section', () => {
