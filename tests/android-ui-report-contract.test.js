@@ -103,3 +103,25 @@ test('Android APK manifest leaves the activity free to rotate between portrait a
   assert.match(workflow, /<activity\\b/);
   assert.doesNotMatch(workflow, /android:screenOrientation="portrait"/);
 });
+
+
+test('Android attendance and payroll exports contain structured tables, not only free-form text', () => {
+  const operational = read('../src/components/OperationalReports.tsx');
+  const section = operational.slice(operational.indexOf('الحضور والرواتب'), operational.indexOf('حركة المخزون بالوحدة الأساسية'));
+  assert.match(section, /ReportExportActions/);
+  assert.match(section, /<table/);
+  assert.match(section, /إجمالي الرواتب حسب الموظف/);
+  assert.match(section, /report\.employeePayroll\.map/);
+  assert.match(section, /سجلات الحضور/);
+});
+
+test('Android guide search, categories, and navigation remain local and offline', () => {
+  const guide = read('../src/pages/Guide.tsx');
+  assert.match(guide, /useMemo/);
+  assert.match(guide, /activeCategory/);
+  assert.match(guide, /searchable\.includes\(normalized\)/);
+  assert.match(guide, /from 'react-router-dom'/);
+  assert.doesNotMatch(guide, /https?:\/\//);
+  assert.doesNotMatch(guide, /<img\b|\bsrc=/);
+  assert.doesNotMatch(guide, /fetch\s*\(|axios\.|apiService/);
+});
