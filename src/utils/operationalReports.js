@@ -31,7 +31,7 @@ export function matchesOperationalLinkedRecord(row, parent, { branchFilter = 'al
 
 /** Build operational reports from persisted business documents without recalculating historical costs. */
 export function buildOperationalReports({
-  startDate, endDate, orders = [], returns = [], purchases = [], purchaseItems = [], purchaseReturns = [], purchaseReturnItems = [],
+  startDate, endDate, orders = [], returns = [], returnItems = [], purchases = [], purchaseItems = [], purchaseReturns = [], purchaseReturnItems = [],
   expenses = [], payrolls = [], employees = [], customers = [], suppliers = [], attendance = [],
   customerPayments = [], supplierPayments = [], inventoryMovements = [], inventoryBatches = [],
   shifts = [], shiftMovements = [], accounts = [], transactions = [], agingOrders = orders, agingReturns = returns, products = [],
@@ -40,6 +40,39 @@ export function buildOperationalReports({
   const end = endDate instanceof Date ? endDate : new Date(endDate);
   const sales = orders.filter((row) => row.status !== 'void' && inRange(row.createdAt, start, end));
   const salesReturns = returns.filter((row) => inRange(row.createdAt, start, end));
+  const salesReturnIds = new Set(salesReturns.map((row) => String(row.id)));
+  const salesReturnById = new Map(salesReturns.map((row) => [String(row.id), row]));
+  const salesReturnRows = salesReturns.map((row) => ({
+    id: row.id,
+    returnNumber: row.returnNumber || row.id,
+    receiptNumber: row.originalReceiptNumber || row.originalOrderId,
+    customerName: row.customerName || 'عميل غير محدد',
+    date: row.createdAt,
+    refundMethod: row.refundMethod,
+    reason: row.reason || '',
+    totalRefund: amount(row.totalRefund),
+    taxAmount: amount(row.taxAmount),
+    totalCostReversed: amount(row.totalCostReversed),
+  })).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const salesReturnItemRows = returnItems
+    .filter((item) => salesReturnIds.has(String(item.returnId)))
+    .map((item) => {
+      const parent = salesReturnById.get(String(item.returnId));
+      return {
+        id: item.id,
+        returnId: item.returnId,
+        returnNumber: parent?.returnNumber || item.returnId,
+        customerName: parent?.customerName || 'عميل غير محدد',
+        date: parent?.createdAt || item.createdAt || '',
+        productName: item.productName || 'صنف غير معروف',
+        quantity: amount(item.quantity),
+        condition: item.condition || '',
+        unitPrice: amount(item.unitPrice),
+        costPrice: amount(item.costPrice),
+        taxAmount: amount(item.taxAmount),
+        total: amount(item.total),
+      };
+    });
   const buys = purchases.filter((row) => inRange(row.date || row.createdAt, start, end));
   const buyReturns = purchaseReturns.filter((row) => inRange(row.createdAt, start, end));
   const purchaseIds = new Set(buys.map((row) => String(row.id)));
@@ -477,6 +510,7 @@ export function buildOperationalReports({
     sales: { count: sales.length, gross: sales.reduce((sum, row) => sum + amount(row.netAmount), 0),
       netExTax: sales.reduce((sum, row) => sum + amount(row.netAmount) - amount(row.taxAmount), 0),
       returns: salesReturns.reduce((sum, row) => sum + amount(row.totalRefund), 0) },
+    salesReturns: { count: salesReturns.length, total: salesReturns.reduce((sum, row) => sum + amount(row.totalRefund), 0), rows: salesReturnRows, items: salesReturnItemRows },
     purchases: { count: buys.length, gross: buys.reduce((sum, row) => sum + amount(row.totalAmount), 0),
       paid: buys.reduce((sum, row) => sum + amount(row.paidAmount), 0),
       returns: buyReturns.reduce((sum, row) => sum + amount(row.totalReturn), 0) },
