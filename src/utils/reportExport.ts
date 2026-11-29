@@ -93,9 +93,10 @@ const buildPrintDocument = (title: string, element: HTMLElement, business?: Repo
     .map((href) => `<link rel="stylesheet" href="${href.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`)
     .join('');
   const inlineStyles = Array.from(document.querySelectorAll('style')).map((style) => style.outerHTML).join('');
-  const period = element.getAttribute('data-report-period') || '';
-  const filters = element.getAttribute('data-report-filters') || '';
-  const businessDetails = [business?.name, business?.address, business?.phone, business?.taxNumber ? 'الرقم الضريبي: ' + business.taxNumber : ''].filter(Boolean).join(' | ');
+  const period = escapeHtml(element.getAttribute('data-report-period') || '');
+  const filters = escapeHtml(element.getAttribute('data-report-filters') || '');
+  const businessDetails = [business?.name, business?.address, business?.phone, business?.taxNumber ? 'الرقم الضريبي: ' + business.taxNumber : ''].filter(Boolean).map((value) => escapeHtml(String(value))).join(' | ');
+  const safeTitle = escapeHtml(title);
   const exportStyles = `
     <style>
       @page { size: A4; margin: 12mm; }
@@ -120,7 +121,7 @@ const buildPrintDocument = (title: string, element: HTMLElement, business?: Repo
       .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: none !important; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     </style>`;
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>${stylesheets}${inlineStyles}${exportStyles}</head><body><header class="report-print-heading"><h1>${title}</h1>${businessDetails ? `<p>${businessDetails}</p>` : ''}<p>تاريخ التصدير: ${new Date().toLocaleString()}${period ? ` | الفترة: ${period}` : ''}${filters ? ` | الفلاتر: ${filters}` : ''}</p></header><main>${clone.innerHTML}</main></body></html>`;
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>${stylesheets}${inlineStyles}${exportStyles}</head><body><header class="report-print-heading"><h1>${safeTitle}</h1>${businessDetails ? `<p>${businessDetails}</p>` : ''}<p>تاريخ التصدير: ${new Date().toLocaleString()}${period ? ` | الفترة: ${period}` : ''}${filters ? ` | الفلاتر: ${filters}` : ''}</p></header><main>${clone.innerHTML}</main></body></html>`;
 };
 
 export async function exportReportSectionPdf(title: string, element: HTMLElement, business?: ReportBusinessInfo): Promise<void> {
