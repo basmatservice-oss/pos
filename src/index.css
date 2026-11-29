@@ -3031,3 +3031,5 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 
 /* Keep the floating cart summary above the app navigation and Android gesture inset. */
 .lineage-mobile-cart-summary { bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+
+.lineage-mobile-overlay-panel { max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
