@@ -204,7 +204,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           </select>
         </label>
       </div>
-      <div className={section} data-report-section>
+      <div className={section} data-report-section data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">ملخص النشاط للفترة</h4><ReportExportActions title="ملخص النشاط للفترة" compact /></div>
         <div className="overflow-x-auto"><table className={table}>
           <thead className="bg-slate-50 text-xs"><tr><th className="p-2">المؤشر</th><th className="p-2">العدد</th><th className="p-2">القيمة</th></tr></thead>
