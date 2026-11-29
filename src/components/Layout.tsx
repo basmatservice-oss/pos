@@ -295,7 +295,7 @@ export default function Layout() {
     <div className={isAndroidApp
       ? "lineage-workspace-shell android-app-shell flex h-[100dvh] w-full min-h-0 flex-col overflow-hidden bg-[var(--app-bg)] text-[var(--text-main)] font-sans"
       : "lineage-workspace-shell flex h-screen min-h-0 bg-[var(--app-bg)] text-[var(--text-main)] font-sans"} dir="rtl">
-      {!isStandaloneAndroid && <aside className={`lineage-app-sidebar ${isLineageTheme ? "lineage-app-sidebar--expanded" : "w-24 items-center py-6"} bg-sidebar border-l border-gray-200 flex flex-col shadow-sm z-10 overflow-y-auto hide-scrollbar`}>
+      {!isAndroidApp && <aside className={`lineage-app-sidebar ${isLineageTheme ? "lineage-app-sidebar--expanded" : "w-24 items-center py-6"} bg-sidebar border-l border-gray-200 flex flex-col shadow-sm z-10 overflow-y-auto hide-scrollbar`}>
         <div className={`lineage-brand-mark shrink-0 bg-indigo-600 text-white rounded-xl flex items-center justify-center font-bold text-xl shadow-md overflow-hidden ${isLineageTheme ? "mb-4" : "w-12 h-12 mb-8"}`}>
           {logo ? <img src={logo} alt="Logo" className="w-full h-full object-cover" /> : 'POS'}
         </div>
