@@ -63,6 +63,7 @@ export default function POS() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCartExpanded, setIsCartExpanded] = useState(false);
   const cartSheetTouchStartY = useRef<number | null>(null);
+  const cartSheetGestureHandled = useRef(false);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [pointsToRedeem, setPointsToRedeem] = useState(0);
   const [completedOrder, setCompletedOrder] = useState<{ order: Order; items: OrderItem[] } | null>(null);
@@ -850,16 +851,30 @@ export default function POS() {
           type="button"
           className="lineage-pos-cart-sheet-handle"
           aria-label={isCartExpanded ? "تصغير السلة" : "توسيع السلة"}
-          onClick={() => setIsCartExpanded((expanded) => !expanded)}
-          onTouchStart={(event) => { cartSheetTouchStartY.current = event.touches[0]?.clientY ?? null; }}
+          onClick={() => {
+            if (cartSheetGestureHandled.current) {
+              cartSheetGestureHandled.current = false;
+              return;
+            }
+            setIsCartExpanded((expanded) => !expanded);
+          }}
+          onTouchStart={(event) => {
+            cartSheetGestureHandled.current = false;
+            cartSheetTouchStartY.current = event.touches[0]?.clientY ?? null;
+          }}
           onTouchEnd={(event) => {
             const startY = cartSheetTouchStartY.current;
             const endY = event.changedTouches[0]?.clientY;
             cartSheetTouchStartY.current = null;
             if (startY == null || endY == null) return;
             const delta = startY - endY;
-            if (delta > 28) setIsCartExpanded(true);
-            else if (delta < -28) setIsCartExpanded(false);
+            if (delta > 28) {
+              cartSheetGestureHandled.current = true;
+              setIsCartExpanded(true);
+            } else if (delta < -28) {
+              cartSheetGestureHandled.current = true;
+              setIsCartExpanded(false);
+            }
           }}
         >
           <span />
