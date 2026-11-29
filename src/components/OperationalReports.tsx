@@ -188,7 +188,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           <h3 className="text-lg font-black text-slate-900">التقارير التشغيلية والإدارية</h3>
           <p className="mt-1 text-sm text-slate-500">المشتريات والتحصيلات ووسائل الدفع وأداء الموظفين والعملاء والموردين والمصروفات وحركة المخزون.</p>
         </div>
-        <button onClick={exportCsv} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">تصدير التقرير CSV</button>
+        {!showAndroidDetails && <button onClick={exportCsv} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">تصدير التقرير CSV</button>}
       </div>
       <div className="flex flex-wrap gap-2 rounded-xl bg-slate-50 p-3">
         <label className="flex min-w-40 flex-1 flex-col gap-1 text-xs font-bold text-slate-600">الفرع
