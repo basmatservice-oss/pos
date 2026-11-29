@@ -81,16 +81,20 @@ class PosDocumentPrintPlugin : Plugin() {
         }
 
         activity.runOnUiThread {
-            val webView = WebView(context)
+            val root = activity.window.decorView as? ViewGroup
+            if (root == null) {
+                call.reject("تعذر الوصول إلى نافذة التطبيق لطباعة التقرير")
+                return@runOnUiThread
+            }
+            val webView = WebView(activity)
             webView.setBackgroundColor(Color.WHITE)
             webView.settings.javaScriptEnabled = false
             webView.settings.domStorageEnabled = false
             webView.settings.allowFileAccess = false
             webView.visibility = View.INVISIBLE
 
-            val root = activity.window.decorView as? ViewGroup
             try {
-                root?.addView(
+                root.addView(
                     webView,
                     ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -103,7 +107,7 @@ class PosDocumentPrintPlugin : Plugin() {
                         if (printStarted || view == null) return
                         printStarted = true
                         try {
-                            val manager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
+                            val manager = activity.getSystemService(Context.PRINT_SERVICE) as PrintManager
                             val attributes = PrintAttributes.Builder()
                                 .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
                                 .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
@@ -118,7 +122,7 @@ class PosDocumentPrintPlugin : Plugin() {
                                 override fun run() {
                                     attempts += 1
                                     if (job.isCompleted || job.isCancelled || job.isFailed || attempts >= 600) {
-                                        root?.removeView(webView)
+                                        root.removeView(webView)
                                         webView.stopLoading()
                                         webView.destroy()
                                     } else {
