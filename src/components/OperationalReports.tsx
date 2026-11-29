@@ -72,7 +72,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
     inventoryBatches: inventoryBatches.filter(branchMatches),
     shifts: shifts.filter(branchMatches),
     shiftMovements: shiftMovements.filter(branchMatches),
-    accounts, transactions, attendance: attendance.filter(branchMatches),
+    accounts, transactions: transactions.filter(branchMatches), attendance: attendance.filter(branchMatches),
   }), [startDate, endDate, filteredOrders, filteredOrderIds, orders, returns, purchases, purchaseItems, purchaseReturns, purchaseReturnItems,
     expenses, payrolls, employees, customers, suppliers, customerPayments, supplierPayments, inventoryMovements, inventoryBatches, shifts, shiftMovements, accounts, transactions, attendance, products, branchFilter, supplierFilter, customerFilter, ordersById, purchasesById]);
 
