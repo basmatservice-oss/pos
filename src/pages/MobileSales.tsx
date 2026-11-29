@@ -51,6 +51,7 @@ type Tab = 'sales' | 'inventory' | 'scanner' | 'invoices' | 'settings';
 const MobileSales: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const isAndroidNative = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
   const [activeTab, setActiveTab] = useState<Tab>('sales');
   const [lang, setLang] = useState<'ar' | 'en'>('ar');
   const [selectedCategory, setSelectedCategory] = useState<string | 'all'>('all');
@@ -829,9 +830,11 @@ const MobileSales: React.FC = () => {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <button onClick={() => navigate('/guide')} aria-label="دليل الاستخدام" className="p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-600">
-              <BookOpen className="w-5 h-5" />
-            </button>
+            {isAndroidNative && (
+              <button onClick={() => navigate('/guide')} aria-label="دليل الاستخدام" className="p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-600">
+                <BookOpen className="w-5 h-5" />
+              </button>
+            )}
             <button onClick={() => setActiveTab('settings')} aria-label="الإعدادات" className="p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-600">
               <SettingsIcon className="w-5 h-5" />
             </button>
