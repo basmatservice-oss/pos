@@ -66,7 +66,7 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
       rows.push([]);
     });
     const summaryClone = element.cloneNode(true) as HTMLElement;
-    summaryClone.querySelectorAll('table,.report-export-actions,button,input,select,textarea').forEach((node) => node.remove());
+    summaryClone.querySelectorAll('table,.report-export-actions,input,select,textarea').forEach((node) => node.remove());
     const summaryLines = (summaryClone.innerText || summaryClone.textContent || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
     if (summaryLines.length) {
       rows.push(['الملخص والملاحظات']);
@@ -74,7 +74,7 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
     }
   } else {
     const clone = element.cloneNode(true) as HTMLElement;
-    clone.querySelectorAll('.report-export-actions,button,input,select,textarea').forEach((node) => node.remove());
+    clone.querySelectorAll('.report-export-actions,input,select,textarea').forEach((node) => node.remove());
     const lines = (clone.innerText || clone.textContent || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
     rows.push(['البيان']);
     lines.forEach((line) => rows.push([line]));
@@ -86,7 +86,7 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
 
 const buildPrintDocument = (title: string, element: HTMLElement, business?: ReportBusinessInfo): string => {
   const clone = element.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll('.report-export-actions,button,input,select,textarea,[data-no-print]').forEach((node) => node.remove());
+  clone.querySelectorAll('.report-export-actions,input,select,textarea,[data-no-print]').forEach((node) => node.remove());
   const stylesheets = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'))
     .map((link) => link.href)
     .filter(Boolean)
@@ -103,6 +103,7 @@ const buildPrintDocument = (title: string, element: HTMLElement, business?: Repo
       body { margin: 0; padding: 0; }
       .report-print-heading { margin: 0 0 12px; padding: 0 0 10px; border-bottom: 2px solid #334155; }
       .report-print-heading h1 { margin: 0 0 5px; font-size: 18pt; }
+      button { background: transparent !important; border: 0 !important; color: inherit !important; padding: 0 !important; box-shadow: none !important; }
       .report-print-heading p { margin: 0; color: #64748b; font-size: 9pt; }
       table { width: 100%; border-collapse: collapse; font-size: 8.5pt; page-break-inside: auto; }
       thead { display: table-header-group; }
