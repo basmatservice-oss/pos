@@ -97,6 +97,12 @@ jobs:
               '<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application'
             );
           }
+          const mainActivityPattern = /(<activity\\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*)(>)/s;
+          if (!mainActivityPattern.test(manifest)) throw new Error('Capacitor MainActivity declaration not found');
+          manifest = manifest.replace(mainActivityPattern, (match, opening, closing) => {
+            if (/android:screenOrientation=/.test(opening)) return match;
+            return opening + ' android:screenOrientation="unspecified"' + closing;
+          });
           fs.writeFileSync(manifestFile, manifest);
           NODE
           mkdir -p android/app/src/main/java/com/smartpos/studio
