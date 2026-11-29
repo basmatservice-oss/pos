@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { usePosEntityRecords } from '../hooks/usePosEntityRecords';
 import type { Order, Purchase } from '../db/db';
+import ReportExportActions from './ReportExportActions';
 import {
   format,
   isWithinInterval,
@@ -11,7 +12,7 @@ import {
   startOfMonth,
   endOfMonth,
 } from 'date-fns';
-import { FileText, Activity, BookOpen, Calendar, Receipt, Scale, Download, Clock, Wallet } from 'lucide-react';
+import { FileText, Activity, BookOpen, Calendar, Receipt, Scale, Clock, Wallet } from 'lucide-react';
 import { apiService } from '../services/apiService';
 import { useSettings } from '../hooks/useSettings';
 import { formatMoney, formatNumber } from '../utils/format';
@@ -337,27 +338,6 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
     return { inflows, outflows, netCashFlow: inflows - outflows };
   }, [serverReport, ledgerLines]);
 
-  const exportTrialBalanceCSV = () => {
-    const headers = ['رقم الحساب', 'اسم الحساب', 'رصيد أول مدين', 'رصيد أول دائن', 'حركة مدين', 'حركة دائن', 'ختامي مدين', 'ختامي دائن'];
-    const rows = trialBalanceRows.map((r: any) => [
-      r.code,
-      `"${r.name}"`,
-      Number(r.openingDebit || 0).toFixed(2),
-      Number(r.openingCredit || 0).toFixed(2),
-      Number(r.periodDebit || 0).toFixed(2),
-      Number(r.periodCredit || 0).toFixed(2),
-      Number(r.closingDebit || 0).toFixed(2),
-      Number(r.closingCredit || 0).toFixed(2),
-    ]);
-    const csv = '\uFEFF' + [headers.join(','), ...rows.map((r: any[]) => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `trial_balance_${format(new Date(), 'yyyyMMdd')}.csv`;
-    link.click();
-  };
-
   return (
     <div className="lineage-financial-report reports-workspace flex flex-col h-full bg-white rounded-2xl border border-slate-200 overflow-hidden" dir="rtl">
       {/* Header & Tabs */}
@@ -466,7 +446,18 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-6 bg-slate-50">
+      <div className="flex-1 overflow-y-auto p-6 bg-slate-50" data-report-section>
+        <div className="mb-4 flex justify-end">
+          <ReportExportActions title={({
+            summary: 'الملخص المالي للفترة',
+            trialBalance: 'ميزان المراجعة وقائمة الدخل',
+            balanceSheet: 'الميزانية العمومية',
+            aging_cashflow: 'أعمار الديون والتدفقات النقدية',
+            invoices: 'سجل الفواتير',
+            ledger: 'دفتر الأستاذ العام',
+            audit: 'سجل التدقيق'
+          } as const)[activeSubTab]} />
+        </div>
         {activeSubTab === 'summary' && (
           <div className="mx-auto max-w-6xl space-y-4">
             <div className="rounded-xl border border-slate-200 bg-white p-4">
@@ -510,13 +501,7 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
           <div className="space-y-6 tabular-nums">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-bold text-slate-900">ميزان المراجعة وقائمة الدخل (مفصول الضريبة)</h3>
-              <button
-                onClick={exportTrialBalanceCSV}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-indigo-600 text-xs font-bold hover:bg-indigo-50"
-              >
-                <Download className="w-4 h-4" />
-                <span>تصدير CSV</span>
-              </button>
+
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
