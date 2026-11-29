@@ -1962,35 +1962,35 @@ body.theme-lineageos24 .lineage-pos-cart-item {
 
 
 /* LineageOS 24 dedicated phone sales shell */
-body.theme-lineageos24 .lineage-mobile-shell {
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-shell {
   background: var(--md-surface, #f6f6fb);
 }
-body.theme-lineageos24 .lineage-mobile-app {
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-app {
   background: var(--md-surface, #fff);
   border-color: var(--md-outline-variant, #dfe2eb);
   box-shadow: 0 8px 32px rgb(25 27 34 / 7%);
 }
-body.theme-lineageos24 .lineage-mobile-header {
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-header {
   background: var(--md-surface-container, #f1f2f8);
   border-color: var(--md-outline-variant, #dfe2eb);
 }
-body.theme-lineageos24 .lineage-mobile-header > div:first-child > div:first-child {
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-header > div:first-child > div:first-child {
   border-radius: 1rem;
   background: var(--md-primary, #52618f);
 }
-body.theme-lineageos24 .lineage-mobile-nav {
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-nav {
   padding-bottom: max(.75rem, env(safe-area-inset-bottom));
   background: var(--md-surface-container, #f1f2f8);
   border-color: var(--md-outline-variant, #dfe2eb);
 }
-body.theme-lineageos24 .lineage-mobile-nav button {
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-nav button {
   border-radius: 1rem;
   min-width: 3.25rem;
   min-height: 3.25rem;
   transition: background-color .18s ease, color .18s ease;
 }
 @media (max-width: 380px) {
-  body.theme-lineageos24 .lineage-mobile-nav {
+  body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-nav {
     padding-left: .9rem;
     padding-right: .9rem;
   }
@@ -2417,23 +2417,23 @@ body.theme-lineageos24 .lineage-attendance-page > .grid > div > .bg-white {
 body.theme-lineageos24 .lineage-attendance-page .hover\:bg-gray-50:hover {
   background-color: var(--md-surface-container-high);
 }
-body.theme-lineageos24 .lineage-mobile-app :is(.bg-white, .bg-slate-50, .bg-gray-50) {
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-app :is(.bg-white, .bg-slate-50, .bg-gray-50) {
   background-color: var(--md-surface-container) !important;
 }
-body.theme-lineageos24 .lineage-mobile-app :is(.text-slate-900, .text-gray-900, .text-gray-800) {
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-app :is(.text-slate-900, .text-gray-900, .text-gray-800) {
   color: var(--md-on-surface);
 }
-body.theme-lineageos24 .lineage-mobile-app :is(.text-slate-500, .text-gray-500, .text-gray-400) {
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-app :is(.text-slate-500, .text-gray-500, .text-gray-400) {
   color: var(--md-on-surface-variant);
 }
-body.theme-lineageos24 .lineage-mobile-app :is(input:not([type="checkbox"]), select, textarea) {
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-app :is(input:not([type="checkbox"]), select, textarea) {
   border-color: var(--md-outline);
   border-radius: .95rem;
   background-color: var(--md-surface);
   color: var(--md-on-surface);
 }
-body.theme-lineageos24 .lineage-mobile-nav button[aria-current="page"],
-body.theme-lineageos24 .lineage-mobile-nav button[data-active="true"] {
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-nav button[aria-current="page"],
+body.theme-lineageos24 .lineage-mobile-shell.android-mobile-shell .lineage-mobile-nav button[data-active="true"] {
   background: color-mix(in srgb, var(--md-primary) 14%, var(--md-surface));
   color: var(--md-primary);
 }
@@ -3049,7 +3049,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 }
 
 /* Keep the floating cart summary above the app navigation and Android gesture inset. */
-.lineage-mobile-cart-summary { bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+.lineage-mobile-shell.android-mobile-shell .lineage-mobile-cart-summary { bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
 
 .lineage-mobile-overlay-panel { max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
 
@@ -3348,10 +3348,10 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
   }
 }
 @media print {
-  .report-export-actions,
-  .lineage-pos-cart-summary,
-  .android-bottom-nav,
-  .lineage-responsive-bottom-nav {
+  .android-app-shell .report-export-actions,
+  .android-app-shell .lineage-pos-cart-summary,
+  .android-app-shell .android-bottom-nav,
+  .android-app-shell .lineage-responsive-bottom-nav {
     display: none !important;
   }
 }
@@ -3377,51 +3377,51 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 
 
 /* Dedicated mobile-sales shell: reserve system insets and keep checkout reachable. */
-.lineage-mobile-shell {
+.lineage-mobile-shell.android-mobile-shell .lineage-mobile-shell {
   box-sizing: border-box;
   width: 100%;
   height: 100dvh;
   min-height: 0;
   padding-top: env(safe-area-inset-top);
 }
-.lineage-mobile-app {
+.lineage-mobile-shell.android-mobile-shell .lineage-mobile-app {
   min-width: 0;
   min-height: 0;
   box-sizing: border-box;
 }
-.lineage-mobile-header {
+.lineage-mobile-shell.android-mobile-shell .lineage-mobile-header {
   flex: 0 0 auto;
   min-width: 0;
 }
-.lineage-mobile-nav {
+.lineage-mobile-shell.android-mobile-shell .lineage-mobile-nav {
   flex: 0 0 auto;
   min-height: calc(4.25rem + env(safe-area-inset-bottom));
   padding-bottom: calc(.75rem + env(safe-area-inset-bottom));
 }
-.lineage-mobile-checkout-modal {
+.lineage-mobile-shell.android-mobile-shell .lineage-mobile-checkout-modal {
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 }
-.lineage-mobile-cart-summary {
+.lineage-mobile-shell.android-mobile-shell .lineage-mobile-cart-summary {
   bottom: calc(4.25rem + env(safe-area-inset-bottom) + .45rem);
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .lineage-mobile-shell { align-items: stretch; }
-  .lineage-mobile-app {
+  .lineage-mobile-shell.android-mobile-shell .lineage-mobile-shell { align-items: stretch; }
+  .lineage-mobile-shell.android-mobile-shell .lineage-mobile-app {
     width: 100%;
     max-width: none;
     border-inline: 0;
   }
-  .lineage-mobile-header {
+  .lineage-mobile-shell.android-mobile-shell .lineage-mobile-header {
     padding-block: .4rem;
   }
-  .lineage-mobile-nav {
+  .lineage-mobile-shell.android-mobile-shell .lineage-mobile-nav {
     min-height: calc(3.25rem + env(safe-area-inset-bottom));
     padding-top: .3rem;
     padding-bottom: calc(.3rem + env(safe-area-inset-bottom));
   }
-  .lineage-mobile-app main > .flex-1.overflow-y-auto .grid.grid-cols-2 {
+  .lineage-mobile-shell.android-mobile-shell .lineage-mobile-app main > .flex-1.overflow-y-auto .grid.grid-cols-2 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
