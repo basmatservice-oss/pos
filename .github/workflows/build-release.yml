@@ -3,9 +3,6 @@ name: Build Smart POS Android Package
 # Build the Android 12-16 APK only when explicitly dispatched.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - packaging/capacitor-electron22-win7-android8
 
 permissions:
   contents: read
@@ -16,7 +13,6 @@ concurrency:
 
 jobs:
   build-android:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-apk]')
     name: Build Android 12-16 APK
     runs-on: ubuntu-22.04
     steps:
