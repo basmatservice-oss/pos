@@ -3588,21 +3588,4 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
 }
-.android-app-content:has(> .lineage-inventory-page) > .lineage-inventory-page,
-.android-app-content:has(> .lineage-reports-page) > .lineage-reports-page,
-.android-app-content:has(> .lineage-purchases-page) > .lineage-purchases-page,
-.android-app-content:has(> .lineage-returns-page) > .lineage-returns-page,
-.android-app-content:has(> .lineage-customers-page) > .lineage-customers-page,
-.android-app-content:has(> .lineage-expenses-page) > .lineage-expenses-page,
-.android-app-content:has(> .lineage-suppliers-page) > .lineage-suppliers-page,
-.android-app-content:has(> .lineage-employees-page) > .lineage-employees-page,
-.android-app-content:has(> .lineage-attendance-page) > .lineage-attendance-page,
-.android-app-content:has(> .lineage-shifts-page) > .lineage-shifts-page,
-.android-app-content:has(> .lineage-dashboard-page) > .lineage-dashboard-page,
-.android-app-content:has(> .lineage-apps-page) > .lineage-apps-page {
-  min-height: 0;
-  height: 100%;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-}
+
