@@ -100,6 +100,6 @@ test('Android APK manifest leaves the activity free to rotate between portrait a
   const workflow = read('../.github/workflows/build-release.yml');
   assert.match(workflow, /android:screenOrientation="unspecified"/);
   assert.match(workflow, /mainActivityPattern/);
-  assert.match(workflow, /<activity\\\\b/);
+  assert.match(workflow, /<activity\\b/);
   assert.doesNotMatch(workflow, /android:screenOrientation="portrait"/);
 });
