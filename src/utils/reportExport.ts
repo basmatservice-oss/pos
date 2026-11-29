@@ -140,7 +140,7 @@ const buildPrintDocument = (title: string, element: HTMLElement, business?: Repo
 export async function exportReportSectionPdf(title: string, element: HTMLElement, business?: ReportBusinessInfo): Promise<void> {
   const html = buildPrintDocument(title, element, business);
   if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
-    await posDocumentPrint.printHtml({ title: cleanFileName(title), html });
+    await posDocumentPrint.printHtml({ title: cleanFileName(title), html, landscape: wideReport });
     return;
   }
 
