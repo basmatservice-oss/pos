@@ -3406,3 +3406,54 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+
+/* Keep new Android guide and report controls aligned with the selected theme identity. */
+.lineage-guide-page .bg-white {
+  background: var(--header-bg, #fff) !important;
+}
+.lineage-guide-page .bg-slate-50 {
+  background: var(--app-bg, #f8fafc) !important;
+}
+.lineage-guide-page .border-slate-100,
+.lineage-guide-page .border-slate-200 {
+  border-color: var(--app-border, rgb(148 163 184 / 30%)) !important;
+}
+.lineage-guide-page .text-slate-900,
+.lineage-guide-page .text-slate-800,
+.lineage-guide-page .text-slate-700,
+.lineage-guide-page .text-slate-600 {
+  color: var(--text-main, #1e293b) !important;
+}
+.lineage-guide-page .text-slate-500 {
+  color: color-mix(in srgb, var(--text-main, #64748b) 62%, transparent) !important;
+}
+.lineage-guide-page .bg-indigo-600 {
+  background: var(--primary-color, #4f46e5) !important;
+}
+.lineage-guide-page .text-indigo-700,
+.lineage-guide-page .text-indigo-600 {
+  color: var(--primary-color, #4f46e5) !important;
+}
+.lineage-guide-page .bg-indigo-50,
+.lineage-guide-page .bg-indigo-100 {
+  background: color-mix(in srgb, var(--primary-color, #4f46e5) 12%, transparent) !important;
+}
+.lineage-guide-page .border-indigo-200,
+.lineage-guide-page .border-indigo-300 {
+  border-color: color-mix(in srgb, var(--primary-color, #4f46e5) 45%, transparent) !important;
+}
+.android-app-shell .report-export-actions button {
+  background: var(--header-bg, #fff);
+  border-color: var(--app-border, rgb(148 163 184 / 35%));
+  color: var(--text-main, #334155);
+}
+.android-app-shell .report-export-actions button svg {
+  color: var(--primary-color, #4f46e5);
+}
+.android-app-shell .lineage-pos-cart-summary button {
+  background: var(--primary-color, #4f46e5) !important;
+}
+.android-app-shell .lineage-pos-cart-summary button > span:last-child {
+  color: var(--primary-color, #4f46e5) !important;
+}
