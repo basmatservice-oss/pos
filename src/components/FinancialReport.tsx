@@ -94,6 +94,11 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
     };
   }, [dateFilter, customStartDate, customEndDate]);
 
+  const reportRange = getDateRange();
+  const reportPeriodLabel = dateFilter === 'all'
+    ? 'كل الفترات'
+    : `${format(reportRange.start, 'yyyy-MM-dd')} – ${format(reportRange.end, 'yyyy-MM-dd')}`;
+
   const getFilteredData = (data: any[], dateField: string) => {
     if (dateFilter === 'all') return data;
     const { start, end } = getDateRange();
@@ -446,7 +451,7 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-6 bg-slate-50" data-report-section>
+      <div className="flex-1 overflow-y-auto p-6 bg-slate-50" data-report-section data-report-period={reportPeriodLabel}>
         <div className="mb-4 flex justify-end">
           <ReportExportActions title={({
             summary: 'الملخص المالي للفترة',
@@ -591,16 +596,14 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
                   <h4 className="font-bold text-emerald-950">الأصول (Assets)</h4>
                   <span className="font-black text-emerald-800">{formatMoney(balanceSheetData.totalAssets, storeSettings.currency, decimals)}</span>
                 </div>
-                <div className="divide-y divide-slate-100">
-                  {balanceSheetData.assets.map((a: any) => (
-                    <div key={a.code} className="px-4 py-3 flex justify-between items-center text-sm">
-                      <span>
-                        <span className="font-mono text-xs text-slate-400 ml-2">[{a.code}]</span>
-                        <span className="font-bold text-slate-800">{a.name}</span>
-                      </span>
-                      <span className="font-bold text-slate-900">{formatNumber(a.balance, decimals)}</span>
-                    </div>
-                  ))}
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[360px] text-right text-sm">
+                    <thead className="bg-slate-50 text-xs text-slate-600"><tr><th className="px-4 py-3">رقم الحساب</th><th className="px-4 py-3">الحساب</th><th className="px-4 py-3">الرصيد</th></tr></thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {balanceSheetData.assets.map((a: any) => <tr key={a.code}><td className="px-4 py-2.5 font-mono text-slate-500">{a.code}</td><td className="px-4 py-2.5 font-bold text-slate-800">{a.name}</td><td className="px-4 py-2.5 font-bold tabular-nums">{formatNumber(a.balance, decimals)}</td></tr>)}
+                    </tbody>
+                    <tfoot className="bg-slate-50 font-black"><tr><td colSpan={2} className="px-4 py-3">إجمالي الأصول</td><td className="px-4 py-3">{formatNumber(balanceSheetData.totalAssets, decimals)}</td></tr></tfoot>
+                  </table>
                 </div>
               </div>
 
@@ -612,29 +615,16 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
                     {formatMoney(balanceSheetData.totalLiabilitiesAndEquity, storeSettings.currency, decimals)}
                   </span>
                 </div>
-                <div className="divide-y divide-slate-100">
-                  {balanceSheetData.liabilities.map((l: any) => (
-                    <div key={l.code} className="px-4 py-3 flex justify-between items-center text-sm">
-                      <span>
-                        <span className="font-mono text-xs text-slate-400 ml-2">[{l.code}]</span>
-                        <span className="font-bold text-slate-800">{l.name}</span>
-                      </span>
-                      <span className="font-bold text-slate-900">{formatNumber(l.balance, decimals)}</span>
-                    </div>
-                  ))}
-                  {balanceSheetData.equity.map((eqItem: any) => (
-                    <div key={eqItem.code} className="px-4 py-3 flex justify-between items-center text-sm">
-                      <span>
-                        <span className="font-mono text-xs text-slate-400 ml-2">[{eqItem.code}]</span>
-                        <span className="font-bold text-slate-800">{eqItem.name}</span>
-                      </span>
-                      <span className="font-bold text-slate-900">{formatNumber(eqItem.balance, decimals)}</span>
-                    </div>
-                  ))}
-                  <div className="px-4 py-3 flex justify-between items-center text-sm bg-slate-50">
-                    <span className="font-bold text-indigo-700">صافي الدخل التراكمي للفترة الجارية</span>
-                    <span className="font-black text-indigo-700">{formatNumber(balanceSheetData.netIncome, decimals)}</span>
-                  </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[360px] text-right text-sm">
+                    <thead className="bg-slate-50 text-xs text-slate-600"><tr><th className="px-4 py-3">رقم الحساب</th><th className="px-4 py-3">الحساب</th><th className="px-4 py-3">الرصيد</th></tr></thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {balanceSheetData.liabilities.map((row: any) => <tr key={row.code}><td className="px-4 py-2.5 font-mono text-slate-500">{row.code}</td><td className="px-4 py-2.5 font-bold text-slate-800">{row.name}</td><td className="px-4 py-2.5 font-bold tabular-nums">{formatNumber(row.balance, decimals)}</td></tr>)}
+                      {balanceSheetData.equity.map((row: any) => <tr key={row.code}><td className="px-4 py-2.5 font-mono text-slate-500">{row.code}</td><td className="px-4 py-2.5 font-bold text-slate-800">{row.name}</td><td className="px-4 py-2.5 font-bold tabular-nums">{formatNumber(row.balance, decimals)}</td></tr>)}
+                      <tr className="bg-slate-50"><td colSpan={2} className="px-4 py-3 font-bold text-indigo-700">صافي الدخل التراكمي للفترة الجارية</td><td className="px-4 py-3 font-black text-indigo-700">{formatNumber(balanceSheetData.netIncome, decimals)}</td></tr>
+                    </tbody>
+                    <tfoot className="bg-slate-50 font-black"><tr><td colSpan={2} className="px-4 py-3">إجمالي الخصوم وحقوق الملكية</td><td className="px-4 py-3">{formatNumber(balanceSheetData.totalLiabilitiesAndEquity, decimals)}</td></tr></tfoot>
+                  </table>
                 </div>
               </div>
             </div>
@@ -671,6 +661,29 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
                     {formatMoney(cashFlowData.netCashFlow, storeSettings.currency, decimals)}
                   </p>
                 </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 className="mb-3 text-base font-bold text-slate-900">تفاصيل حركات الصندوق والبنك</h3>
+              <p className="mb-3 text-xs text-slate-500">حركات الحسابات النقدية 1010 والبنكية 1020 ضمن الفترة المحددة.</p>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[680px] text-right text-xs tabular-nums">
+                  <thead className="bg-slate-50 border-b border-slate-200"><tr><th className="px-3 py-2">التاريخ</th><th className="px-3 py-2">الحساب</th><th className="px-3 py-2">البيان</th><th className="px-3 py-2">المرجع</th><th className="px-3 py-2">مدين</th><th className="px-3 py-2">دائن</th></tr></thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {ledgerLines.filter((line) => String(line.accountId) === '1010' || String(line.accountId) === '1020').map((line, index) => (
+                      <tr key={line.id ?? index}>
+                        <td className="px-3 py-2">{format(new Date(line.date), 'yyyy-MM-dd HH:mm')}</td>
+                        <td className="px-3 py-2 font-bold">{line.accountName}</td>
+                        <td className="px-3 py-2">{line.description}</td>
+                        <td className="px-3 py-2">{line.referenceType}:{String(line.referenceId).slice(0, 8)}</td>
+                        <td className="px-3 py-2">{formatNumber(line.debit, decimals)}</td>
+                        <td className="px-3 py-2">{formatNumber(line.credit, decimals)}</td>
+                      </tr>
+                    ))}
+                    {!ledgerLines.some((line) => String(line.accountId) === '1010' || String(line.accountId) === '1020') && <tr><td colSpan={6} className="px-3 py-6 text-center text-slate-400">لا توجد حركات نقدية أو بنكية في الفترة المحددة</td></tr>}
+                  </tbody>
+                </table>
               </div>
             </div>
 
