@@ -301,6 +301,11 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           <div className="mb-2 grid grid-cols-3 gap-2 text-xs"><div>الورديات: <strong>{report.shifts.count}</strong></div><div>المفتوحة: <strong>{report.shifts.open}</strong></div><div>المغلقة: <strong>{report.shifts.closed}</strong></div></div>
           <p className="mb-2 text-sm">إجمالي فرق الصندوق: <strong>{money(report.shifts.variance)}</strong></p>
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">الوردية</th><th className="p-2">البداية</th><th className="p-2">المتوقع</th><th className="p-2">المحسوب من الحركات</th><th className="p-2">الفعلي</th><th className="p-2">فرق الإقفال</th></tr></thead><tbody>{report.shifts.rows.map((row) => <tr key={row.id} className="border-t"><td className="p-2">{row.id}</td><td className="p-2">{String(row.startTime).slice(0, 16)}</td><td className="p-2">{money(row.expectedCash)}</td><td className="p-2">{money(row.calculatedCash)}</td><td className="p-2">{row.actualCash == null ? 'لم تغلق' : money(row.actualCash)}</td><td className="p-2">{row.variance == null ? '—' : money(row.variance)}</td></tr>)}{!report.shifts.rows.length && empty(6)}</tbody></table></div>
+          <h5 className="mt-4 mb-2 text-sm font-bold">تفاصيل الإيداعات والسحوبات</h5>
+          <div className="overflow-x-auto"><table className={table}>
+            <thead className="bg-slate-50 text-xs"><tr><th className="p-2">التاريخ</th><th className="p-2">الوردية</th><th className="p-2">النوع</th><th className="p-2">البيان</th><th className="p-2">القيمة</th></tr></thead>
+            <tbody>{report.shifts.movements.map((row) => <tr key={row.id} className="border-t"><td className="p-2">{String(row.date).slice(0, 16)}</td><td className="p-2">{row.shiftId}</td><td className="p-2">{row.type === 'deposit' ? 'إيداع' : row.type === 'withdrawal' ? 'سحب' : row.type}</td><td className="p-2">{row.description || '—'}</td><td className="p-2">{money(row.amount)}</td></tr>)}{!report.shifts.movements.length && empty(5)}</tbody>
+          </table></div>
           <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-slate-600 md:grid-cols-4">
             <div>مبيعات نقدية: <strong>{money(report.shifts.rows.reduce((sum, row) => sum + row.cashSales, 0))}</strong></div>
             <div>تحصيلات نقدية: <strong>{money(report.shifts.rows.reduce((sum, row) => sum + row.cashCollections, 0))}</strong></div>
@@ -319,6 +324,21 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           <div className="mb-3 overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">الحساب النقدي</th><th className="p-2">الرصيد الحالي</th><th className="p-2">مدين خلال الفترة</th><th className="p-2">دائن خلال الفترة</th></tr></thead><tbody>{report.cashAccounts.map((row) => <tr key={row.code} className="border-t"><td className="p-2">{row.name}</td><td className="p-2">{money(row.balance)}</td><td className="p-2">{money(row.debit)}</td><td className="p-2">{money(row.credit)}</td></tr>)}{!report.cashAccounts.length && empty(4)}</tbody></table></div>
           <h5 className="mb-2 text-sm font-bold">الحسابات البنكية</h5>
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">الحساب البنكي</th><th className="p-2">الرصيد الحالي</th><th className="p-2">مدين خلال الفترة</th><th className="p-2">دائن خلال الفترة</th></tr></thead><tbody>{report.banks.map((row) => <tr key={row.code} className="border-t"><td className="p-2">{row.name}</td><td className="p-2">{money(row.balance)}</td><td className="p-2">{money(row.debit)}</td><td className="p-2">{money(row.credit)}</td></tr>)}{!report.banks.length && empty(4)}</tbody></table></div>
+           <h5 className="mt-4 mb-2 text-sm font-bold">تفاصيل حركة الصندوق</h5>
+           <div className="overflow-x-auto"><table className={table}>
+             <thead className="bg-slate-50 text-xs"><tr><th className="p-2">التاريخ</th><th className="p-2">الحساب</th><th className="p-2">البيان</th><th className="p-2">المرجع</th><th className="p-2">مدين</th><th className="p-2">دائن</th></tr></thead>
+             <tbody>{report.cashMovements.map((row) => <tr key={row.id} className="border-t"><td className="p-2">{String(row.date).slice(0, 16)}</td><td className="p-2">{row.accountName}</td><td className="p-2">{row.description}</td><td className="p-2">{row.reference || '—'}</td><td className="p-2">{money(row.debit)}</td><td className="p-2">{money(row.credit)}</td></tr>)}{!report.cashMovements.length && empty(6)}</tbody>
+           </table></div>
+           <h5 className="mt-4 mb-2 text-sm font-bold">تفاصيل حركة البنوك</h5>
+           <div className="overflow-x-auto"><table className={table}>
+             <thead className="bg-slate-50 text-xs"><tr><th className="p-2">التاريخ</th><th className="p-2">الحساب</th><th className="p-2">البيان</th><th className="p-2">المرجع</th><th className="p-2">مدين</th><th className="p-2">دائن</th></tr></thead>
+             <tbody>{report.bankMovements.map((row) => <tr key={row.id} className="border-t"><td className="p-2">{String(row.date).slice(0, 16)}</td><td className="p-2">{row.accountName}</td><td className="p-2">{row.description}</td><td className="p-2">{row.reference || '—'}</td><td className="p-2">{money(row.debit)}</td><td className="p-2">{money(row.credit)}</td></tr>)}{!report.bankMovements.length && empty(6)}</tbody>
+           </table></div>
+           <h5 className="mt-4 mb-2 text-sm font-bold">تفاصيل ضريبة المبيعات والمرتجعات</h5>
+           <div className="overflow-x-auto"><table className={table}>
+             <thead className="bg-slate-50 text-xs"><tr><th className="p-2">التاريخ</th><th className="p-2">نوع العملية</th><th className="p-2">المرجع</th><th className="p-2">قيمة الضريبة</th></tr></thead>
+             <tbody>{report.taxes.rows.map((row, index) => <tr key={`${row.type}-${row.reference}-${index}`} className="border-t"><td className="p-2">{String(row.date).slice(0, 16)}</td><td className="p-2">{row.type}</td><td className="p-2">{row.reference}</td><td className="p-2">{money(row.tax)}</td></tr>)}{!report.taxes.rows.length && empty(4)}</tbody>
+           </table></div>
         </div>
         <div className={section}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الحضور والرواتب</h4><ReportExportActions title="الحضور والرواتب" compact /></div>
