@@ -91,7 +91,10 @@ class PosDocumentPrintPlugin : Plugin() {
             webView.settings.javaScriptEnabled = false
             webView.settings.domStorageEnabled = false
             webView.settings.allowFileAccess = false
-            webView.visibility = View.INVISIBLE
+            webView.alpha = 0f
+            webView.isClickable = false
+            webView.isFocusable = false
+            webView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
 
             try {
                 root.addView(
