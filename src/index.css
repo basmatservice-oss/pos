@@ -3004,3 +3004,27 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     gap: .4rem;
   }
 }
+
+
+/* Small Android viewports: keep checkout and purchase carts usable without starving product grids. */
+@media (max-width: 640px) and (max-height: 720px) {
+  .lineage-pos-cart-panel { height: 38dvh; max-height: 42dvh; }
+  .lineage-purchase-editor-page > div:last-child { height: 40dvh; max-height: 45dvh; }
+}
+/* Dialogs must remain reachable when the Android keyboard or system insets reduce the viewport. */
+@supports (height: 100dvh) {
+  .android-app-shell .lineage-dialog-backdrop {
+    padding-top: max(.75rem, env(safe-area-inset-top));
+    padding-bottom: max(.75rem, env(safe-area-inset-bottom));
+  }
+  .android-app-shell .lineage-dialog-panel {
+    max-height: calc(100dvh - max(1.5rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .android-app-shell .lineage-app-topbar { gap: .5rem; padding-inline: .65rem; }
+  .android-app-shell .lineage-app-topbar > div:last-child { flex: 0 0 auto; gap: .4rem; }
+}
+@media (max-width: 380px) {
+  .android-app-shell .lineage-app-topbar .bg-amber-50 span:last-child { display: none; }
+}
