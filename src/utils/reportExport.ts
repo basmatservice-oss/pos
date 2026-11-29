@@ -115,6 +115,7 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
     }
   } else {
     const clone = element.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('details').forEach((details) => { (details as HTMLDetailsElement).open = true; });
     clone.querySelectorAll('.report-export-actions,button,input,select,textarea,[data-no-print]').forEach((node) => node.remove());
     const lines = (clone.innerText || clone.textContent || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
     rows.push(['البيان']);
