@@ -47,6 +47,7 @@ import { useSettings } from '../hooks/useSettings';
 import FinancialReport from '../components/FinancialReport';
 import OperationalReports from '../components/OperationalReports';
 import ReportExportActions from '../components/ReportExportActions';
+import { saveCsvContent } from '../utils/reportExport';
 import { dispatchOperation } from '../services/operationService';
 import { generateUUID } from '../utils/uuid';
 import { useAuth } from '../context/AuthContext';
@@ -483,7 +484,7 @@ export default function Reports() {
     missingCostSnapshots: totals.missingCostSnapshots + (row.missingCostSnapshot ? 1 : 0),
   }), { quantity: 0, sales: 0, cost: 0, profit: 0, missingCostSnapshots: 0 }), [operationalProductRows]);
 
-  const handleExportCSV = () => {
+  const handleExportCSV = async () => {
     const headers = ['رقم الفاتورة', 'التاريخ', 'الصافي بدون ضريبة', 'الضريبة', 'الإجمالي شامل الضريبة', 'طريقة الدفع', 'الحالة'];
     const rows = stats.filteredOrders.map((order) => [
       order.receiptNumber,
@@ -494,17 +495,14 @@ export default function Reports() {
       order.paymentMethod,
       order.status,
     ]);
-
-    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', `sales_report_${format(new Date(), 'yyyyMMdd')}.csv`);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const csvCell = (value: unknown) => {
+      const text = String(value ?? '');
+      const safeText = typeof value === 'string' && /^[\\s\\u0000]*[=+@-]/.test(text) ? "'" + text : text;
+      return '"' + safeText.replace(/"/g, '""') + '"';
+    };
+    const csvContent = '\\uFEFF' + [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\\r\\n');
+    await saveCsvContent('تفاصيل المبيعات', csvContent);
+    toast.success(isAndroidApp ? 'تم حفظ ملف CSV في التنزيلات' : 'تم تجهيز ملف CSV');
   };
 
   return (
