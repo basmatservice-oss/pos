@@ -819,7 +819,7 @@ export default function POS() {
       </div>
 
       {items.length > 0 && (
-        <div className="lineage-pos-cart-summary">
+        <div className={"lineage-pos-cart-summary " + (isCartOpen ? "is-hidden" : "")}>
           <button
             type="button"
             onClick={() => { setIsCartOpen(true); setIsCartExpanded(false); }}
