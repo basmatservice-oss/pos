@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
+import { Capacitor } from '@capacitor/core';
 import { io } from 'socket.io-client';
 import { syncService } from './services/syncService';
 import { apiService } from './services/apiService';
@@ -341,7 +342,7 @@ function AppContent() {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route path="apps" element={<Apps />} />
-          <Route path="guide" element={<Guide />} />
+          <Route path="guide" element={Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android" ? <Guide /> : <Navigate to="/apps" replace />} />
           <Route index element={
             isMobileUser ? <Navigate to="/mobile-sales" replace /> : 
             <ProtectedRoute permissionId="view_dashboard">
