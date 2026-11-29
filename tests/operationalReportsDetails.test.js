@@ -6,6 +6,42 @@ test('operational reports include detailed cash, bank, shift and sales-tax movem
   const report = buildOperationalReports({
     startDate: new Date('2026-01-01T00:00:00.000Z'),
     endDate: new Date('2026-01-31T23:59:59.999Z'),
+    purchases: [{
+      id: 'purchase-1',
+      supplierId: 7,
+      supplierName: 'مورد الاختبار',
+      date: '2026-01-04T10:00:00.000Z',
+      totalAmount: 200,
+      paidAmount: 200,
+    }],
+    purchaseItems: [{
+      id: 'purchase-item-1',
+      purchaseId: 'purchase-1',
+      productId: 5,
+      productName: 'صنف مرتجع',
+      quantity: 10,
+      total: 200,
+    }],
+    purchaseReturns: [{
+      id: 'purchase-return-1',
+      returnNumber: 'PR-001',
+      originalPurchaseId: 'purchase-1',
+      supplierId: 7,
+      supplierName: 'مورد الاختبار',
+      refundMethod: 'cash',
+      totalReturn: 40,
+      reason: 'تالف',
+      createdAt: '2026-01-10T10:00:00.000Z',
+    }],
+    purchaseReturnItems: [{
+      id: 'purchase-return-item-1',
+      purchaseReturnId: 'purchase-return-1',
+      productId: 5,
+      productName: 'صنف مرتجع',
+      quantity: 2,
+      costPrice: 20,
+      total: 40,
+    }],
     orders: [{
       id: 'sale-1',
       receiptNumber: 'S-001',
@@ -54,6 +90,11 @@ test('operational reports include detailed cash, bank, shift and sales-tax movem
     ],
   });
 
+  assert.equal(report.purchaseReturns.count, 1);
+  assert.equal(report.purchaseReturns.total, 40);
+  assert.equal(report.purchaseReturns.rows[0].returnNumber, 'PR-001');
+  assert.equal(report.purchaseReturns.items[0].quantity, 2);
+  assert.equal(report.purchaseReturns.items[0].total, 40);
   assert.equal(report.shifts.movements.length, 1);
   assert.equal(report.shifts.movements[0].type, 'deposit');
   assert.equal(report.cashMovements.length, 1);
