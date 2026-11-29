@@ -14,7 +14,7 @@ const csvCell = (value: CellValue): string => {
 const cellText = (cell: Element): string =>
   (cell as HTMLElement).innerText?.replace(/\s+/g, ' ').trim() || cell.textContent?.replace(/\s+/g, ' ').trim() || '';
 
-export function exportReportSectionCsv(title: string, element: HTMLElement): void {
+export async function exportReportSectionCsv(title: string, element: HTMLElement): Promise<void> {
   const rows: CellValue[][] = [
     [title],
     ['تاريخ التصدير', new Date().toLocaleString()],
@@ -48,11 +48,16 @@ export function exportReportSectionCsv(title: string, element: HTMLElement): voi
   }
 
   const content = '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
+  const fileName = `${cleanFileName(title)}_${new Date().toISOString().slice(0, 10)}.csv`;
+  if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
+    await posDocumentPrint.saveCsv({ fileName, content });
+    return;
+  }
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${cleanFileName(title)}_${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = fileName;
   link.style.display = 'none';
   document.body.appendChild(link);
   link.click();
