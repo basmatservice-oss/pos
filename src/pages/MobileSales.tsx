@@ -963,7 +963,7 @@ const MobileSales: React.FC = () => {
 
         {/* Checkout Modal Overlay */}
         {isCheckoutOpen && (
-          <div className="absolute inset-0 z-50 bg-white flex flex-col">
+          <div className="lineage-mobile-checkout-modal absolute inset-0 z-50 bg-white flex flex-col">
             <header className="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <button onClick={() => setIsCheckoutOpen(false)} className="p-2 bg-slate-100 rounded-xl">
