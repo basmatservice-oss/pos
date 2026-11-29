@@ -1140,7 +1140,7 @@ export default function Reports() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-slate-200 bg-white flex justify-end gap-3">
+            <div className="lineage-receipt-modal-actions p-4 border-t border-slate-200 bg-white flex justify-end gap-3">
               <button
                 onClick={() => setSelectedPurchase(null)}
                 className="py-2.5 px-5 rounded-xl font-bold text-sm text-slate-700 bg-slate-100 hover:bg-slate-200"
