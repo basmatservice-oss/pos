@@ -1,5 +1,4 @@
 import { Capacitor } from '@capacitor/core';
-import { Capacitor } from '@capacitor/core';
 import { posDocumentPrint } from '../native/posDocumentPrint';
 
 type CellValue = string | number | boolean | null | undefined;
