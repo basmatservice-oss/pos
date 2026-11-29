@@ -119,7 +119,7 @@ const buildPrintDocument = (title: string, element: HTMLElement, business?: Repo
       .report-print-heading h1 { margin: 0 0 5px; font-size: 18pt; }
       button { background: transparent !important; border: 0 !important; color: inherit !important; padding: 0 !important; box-shadow: none !important; }
       .report-print-heading p { margin: 0; color: #64748b; font-size: 9pt; }
-      table { width: 100%; border-collapse: collapse; font-size: 8.5pt; page-break-inside: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: ${tableFontSize}; page-break-inside: auto; }
       thead { display: table-header-group; }
       tr { break-inside: avoid; page-break-inside: avoid; }
       th, td { border: 1px solid #cbd5e1 !important; padding: 5px 6px !important; color: #111827 !important; background: #fff !important; vertical-align: top; overflow-wrap: anywhere; }
@@ -134,10 +134,11 @@ const buildPrintDocument = (title: string, element: HTMLElement, business?: Repo
       .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: none !important; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     </style>`;
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>${stylesheets}${inlineStyles}${exportStyles}</head><body><header class="report-print-heading"><h1>${safeTitle}</h1>${businessDetails ? `<p>${businessDetails}</p>` : ''}<p>تاريخ التصدير: ${new Date().toLocaleString()}${period ? ` | الفترة: ${period}` : ''}${filters ? ` | الفلاتر: ${filters}` : ''}</p></header><main>${clone.innerHTML}</main></body></html>`;
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${safeTitle}</title>${stylesheets}${inlineStyles}${exportStyles}</head><body><header class="report-print-heading"><h1>${safeTitle}</h1>${businessDetails ? `<p>${businessDetails}</p>` : ''}<p>تاريخ التصدير: ${new Date().toLocaleString()}${period ? ` | الفترة: ${period}` : ''}${filters ? ` | الفلاتر: ${filters}` : ''}</p></header><main>${clone.innerHTML}</main></body></html>`;
 };
 
 export async function exportReportSectionPdf(title: string, element: HTMLElement, business?: ReportBusinessInfo): Promise<void> {
+  const wideReport = Array.from(element.querySelectorAll('table')).some((table) => table.querySelectorAll('thead th').length >= 8);
   const html = buildPrintDocument(title, element, business);
   if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
     await posDocumentPrint.printHtml({ title: cleanFileName(title), html, landscape: wideReport });
