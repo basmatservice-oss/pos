@@ -106,6 +106,7 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
       rows.push([]);
     });
     const summaryClone = element.cloneNode(true) as HTMLElement;
+    summaryClone.querySelectorAll('details').forEach((details) => { (details as HTMLDetailsElement).open = true; });
     summaryClone.querySelectorAll('table,.report-export-actions,button,input,select,textarea,[data-no-print]').forEach((node) => node.remove());
     const summaryLines = (summaryClone.innerText || summaryClone.textContent || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
     if (summaryLines.length) {
@@ -126,6 +127,7 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
 
 const buildPrintDocument = (title: string, element: HTMLElement, business?: ReportBusinessInfo): string => {
   const clone = element.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll('details').forEach((details) => { (details as HTMLDetailsElement).open = true; });
   clone.querySelectorAll('.report-export-actions,button,input,select,textarea,[data-no-print]').forEach((node) => node.remove());
   // The Android print WebView is separate from Capacitor's main WebView, so it
   // cannot resolve the app's https://localhost asset URLs. Inline accessible CSS
