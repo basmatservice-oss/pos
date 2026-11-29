@@ -1,6 +1,6 @@
 name: Build Smart POS Android Package
 
-# Build the Android 12-16 APK on manual dispatch or after a gated workflow update.
+# Build the Android 8-16 APK on manual dispatch or after a gated workflow update.
 on:
   workflow_dispatch:
   # One-time-safe remote trigger: changing this workflow on the packaging branch
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   build-android:
-    name: Build Android 12-16 APK
+    name: Build Android 8-16 APK
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout packaging branch
@@ -75,7 +75,7 @@ jobs:
 
           const gradleFile = 'android/variables.gradle';
           let gradle = fs.readFileSync(gradleFile, 'utf8');
-          const settings = [['minSdkVersion', 31], ['compileSdkVersion', 36], ['targetSdkVersion', 36]];
+          const settings = [['minSdkVersion', 26], ['compileSdkVersion', 36], ['targetSdkVersion', 36]];
           for (const [key, value] of settings) {
             const pattern = new RegExp(key + '\\s*=\\s*\\d+');
             if (!pattern.test(gradle)) throw new Error('Capacitor Android Gradle setting not found: ' + key);
@@ -132,7 +132,7 @@ jobs:
           cp native/android/MainActivity.kt android/app/src/main/java/com/smartpos/studio/
           npx cap sync android
 
-      - name: Build modern Android APK (Android 12-16)
+      - name: Build modern Android APK (Android 8-16)
         working-directory: android
         run: |
           chmod +x ./gradlew
@@ -142,7 +142,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p artifacts
-          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/SmartPOS-Android-Modern-12-16.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/SmartPOS-Android-Modern-8-16.apk
           sha256sum artifacts/SmartPOS-Android-Modern-12-16.apk
 
       - name: Upload Android APKs
