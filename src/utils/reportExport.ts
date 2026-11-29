@@ -1,0 +1,123 @@
+import { Capacitor } from '@capacitor/core';
+import { posDocumentPrint } from '../native/posDocumentPrint';
+
+type CellValue = string | number | boolean | null | undefined;
+
+const cleanFileName = (value: string): string =>
+  value.trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '_').slice(0, 90) || 'report';
+
+const csvCell = (value: CellValue): string => {
+  const text = value == null ? '' : String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+};
+
+const cellText = (cell: Element): string =>
+  (cell as HTMLElement).innerText?.replace(/\s+/g, ' ').trim() || cell.textContent?.replace(/\s+/g, ' ').trim() || '';
+
+export function exportReportSectionCsv(title: string, element: HTMLElement): void {
+  const rows: CellValue[][] = [
+    [title],
+    ['تاريخ التصدير', new Date().toLocaleString()],
+    []
+  ];
+  const tables = Array.from(element.querySelectorAll('table'));
+
+  if (tables.length) {
+    tables.forEach((table, index) => {
+      const tableTitle = table.closest('[data-report-table-title]')?.getAttribute('data-report-table-title')
+        || table.querySelector('caption')?.textContent?.trim()
+        || (tables.length === 1 ? title : `${title} - جدول ${index + 1}`);
+      rows.push([tableTitle]);
+      const header = table.querySelector('thead tr');
+      if (header) rows.push(Array.from(header.querySelectorAll('th,td')).map(cellText));
+      else {
+        const firstHeader = table.querySelector('tr');
+        if (firstHeader) rows.push(Array.from(firstHeader.querySelectorAll('th,td')).map(cellText));
+      }
+      const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
+      bodyRows.forEach((row) => rows.push(Array.from(row.querySelectorAll('th,td')).map(cellText)));
+      Array.from(table.querySelectorAll('tfoot tr')).forEach((row) => rows.push(Array.from(row.querySelectorAll('th,td')).map(cellText)));
+      rows.push([]);
+    });
+  } else {
+    const clone = element.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('.report-export-actions,button,input,select,textarea').forEach((node) => node.remove());
+    const lines = (clone.innerText || clone.textContent || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    rows.push(['البيان']);
+    lines.forEach((line) => rows.push([line]));
+  }
+
+  const content = '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${cleanFileName(title)}_${new Date().toISOString().slice(0, 10)}.csv`;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+const buildPrintDocument = (title: string, element: HTMLElement): string => {
+  const clone = element.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll('.report-export-actions,button,input,select,textarea,[data-no-print]').forEach((node) => node.remove());
+  const stylesheets = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'))
+    .map((link) => link.href)
+    .filter(Boolean)
+    .map((href) => `<link rel="stylesheet" href="${href.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`)
+    .join('');
+  const inlineStyles = Array.from(document.querySelectorAll('style')).map((style) => style.outerHTML).join('');
+  const exportStyles = `
+    <style>
+      @page { size: A4; margin: 12mm; }
+      html, body { direction: rtl; text-align: right; background: #fff !important; color: #111827 !important; font-family: Tahoma, Arial, sans-serif; font-size: 10pt; }
+      body { margin: 0; padding: 0; }
+      .report-print-heading { margin: 0 0 12px; padding: 0 0 10px; border-bottom: 2px solid #334155; }
+      .report-print-heading h1 { margin: 0 0 5px; font-size: 18pt; }
+      .report-print-heading p { margin: 0; color: #64748b; font-size: 9pt; }
+      table { width: 100%; border-collapse: collapse; font-size: 8.5pt; page-break-inside: auto; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+      th, td { border: 1px solid #cbd5e1 !important; padding: 5px 6px !important; color: #111827 !important; background: #fff !important; vertical-align: top; overflow-wrap: anywhere; }
+      th { background: #e2e8f0 !important; font-weight: 700; }
+      section, article, [data-report-section] { break-inside: auto; page-break-inside: auto; }
+      svg { max-width: 100%; }
+      .overflow-x-auto { overflow: visible !important; }
+      .min-w-\[680px\] { min-width: 0 !important; }
+      .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: none !important; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    </style>`;
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>${stylesheets}${inlineStyles}${exportStyles}</head><body><header class="report-print-heading"><h1>${title}</h1><p>تاريخ التصدير: ${new Date().toLocaleString()}</p></header><main>${clone.innerHTML}</main></body></html>`;
+};
+
+export async function exportReportSectionPdf(title: string, element: HTMLElement): Promise<void> {
+  const html = buildPrintDocument(title, element);
+  if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
+    await posDocumentPrint.printHtml({ title: cleanFileName(title), html });
+    return;
+  }
+
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.style.position = 'fixed';
+  frame.style.width = '1px';
+  frame.style.height = '1px';
+  frame.style.opacity = '0';
+  frame.style.pointerEvents = 'none';
+  frame.style.right = '0';
+  frame.style.bottom = '0';
+  document.body.appendChild(frame);
+  const frameDocument = frame.contentDocument;
+  if (!frameDocument) {
+    frame.remove();
+    throw new Error('تعذر تجهيز مستند الطباعة');
+  }
+  frameDocument.open();
+  frameDocument.write(html);
+  frameDocument.close();
+  frame.contentWindow?.focus();
+  frame.contentWindow?.print();
+  window.setTimeout(() => frame.remove(), 1500);
+}
