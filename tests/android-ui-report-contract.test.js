@@ -82,3 +82,15 @@ test('Android full-height workspace pages own vertical scrolling', () => {
     assert.match(css, new RegExp('\\.' + page + '[\\s\\S]*?overflow-y: auto'));
   }
 });
+
+
+test('Android POS keeps portrait cart as a sheet and landscape cart beside products', () => {
+  const css = read('../src/index.css');
+  assert.match(css, /@media \(max-width: 767px\) and \(orientation: portrait\), \(max-width: 519px\) and \(orientation: landscape\)/);
+  assert.match(css, /\.android-app-shell \.lineage-pos-page > \.lineage-pos-cart-panel\.is-open\s*\{\s*display: flex !important/);
+  assert.match(css, /\.android-app-shell \.lineage-pos-page > \.lineage-pos-cart-panel\.is-expanded\s*\{\s*height: min\(84dvh/);
+  assert.match(css, /@media \(max-width: 767px\) and \(orientation: landscape\) and \(min-width: 520px\)/);
+  assert.match(css, /flex: 0 0 min\(43vw, 22rem\)/);
+  assert.match(css, /bottom: calc\(4\.25rem \+ env\(safe-area-inset-bottom\) \+ \.45rem\)/);
+  assert.match(css, /@media \(orientation: landscape\) and \(max-height: 600px\)/);
+});
