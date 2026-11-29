@@ -1075,7 +1075,7 @@ export default function Reports() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-slate-200 bg-white flex flex-wrap gap-2">
+            <div className="lineage-receipt-modal-actions p-4 border-t border-slate-200 bg-white flex flex-wrap gap-2">
               <button
                 onClick={() => setSelectedOrder(null)}
                 className="flex-1 py-2.5 rounded-xl font-bold text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 whitespace-nowrap"
