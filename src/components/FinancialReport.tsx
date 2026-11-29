@@ -21,9 +21,10 @@ import { getImmutableSaleLineCostTotal } from '../utils/salesCostSnapshot.js';
 interface FinancialReportProps {
   onViewReceipt?: (order: Order) => void;
   onViewPurchase?: (purchase: Purchase) => void;
+  showAndroidDetails?: boolean;
 }
 
-export default function FinancialReport({ onViewReceipt, onViewPurchase }: FinancialReportProps) {
+export default function FinancialReport({ onViewReceipt, onViewPurchase, showAndroidDetails = false }: FinancialReportProps) {
   const storeSettings = useSettings();
   const decimals = storeSettings.currencyDecimals ?? 2;
   const [activeSubTab, setActiveSubTab] = useState<'summary' | 'trialBalance' | 'balanceSheet' | 'aging_cashflow' | 'invoices' | 'ledger' | 'audit'>(
@@ -454,7 +455,7 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6 bg-slate-50" data-report-section data-report-period={reportPeriodLabel} data-report-filters={reportPeriodLabel}>
         <div className="mb-4 flex justify-end">
-          <ReportExportActions business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} title={({
+          {showAndroidDetails && <ReportExportActions business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} title={({
             summary: 'الملخص المالي للفترة',
             trialBalance: 'ميزان المراجعة وقائمة الدخل',
             balanceSheet: 'الميزانية العمومية',
@@ -462,7 +463,7 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
             invoices: 'سجل الفواتير',
             ledger: 'دفتر الأستاذ العام',
             audit: 'سجل التدقيق'
-          } as const)[activeSubTab]} />
+          } as const)[activeSubTab]} />}
         </div>
         {activeSubTab === 'summary' && (
           <div className="mx-auto max-w-6xl space-y-4">
@@ -597,6 +598,7 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
                   <h4 className="font-bold text-emerald-950">الأصول (Assets)</h4>
                   <span className="font-black text-emerald-800">{formatMoney(balanceSheetData.totalAssets, storeSettings.currency, decimals)}</span>
                 </div>
+                {showAndroidDetails ? (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[360px] text-right text-sm">
                     <thead className="bg-slate-50 text-xs text-slate-600"><tr><th className="px-4 py-3">رقم الحساب</th><th className="px-4 py-3">الحساب</th><th className="px-4 py-3">الرصيد</th></tr></thead>
@@ -606,6 +608,16 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
                     <tfoot className="bg-slate-50 font-black"><tr><td colSpan={2} className="px-4 py-3">إجمالي الأصول</td><td className="px-4 py-3">{formatNumber(balanceSheetData.totalAssets, decimals)}</td></tr></tfoot>
                   </table>
                 </div>
+                ) : (
+                <div className="divide-y divide-slate-100">
+                  {balanceSheetData.assets.map((a: any) => (
+                    <div key={a.code} className="px-4 py-3 flex justify-between items-center text-sm">
+                      <span><span className="font-mono text-xs text-slate-400 ml-2">[{a.code}]</span><span className="font-bold text-slate-800">{a.name}</span></span>
+                      <span className="font-bold text-slate-900">{formatNumber(a.balance, decimals)}</span>
+                    </div>
+                  ))}
+                </div>
+                )}
               </div>
 
               {/* Liabilities & Equity */}
@@ -616,6 +628,7 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
                     {formatMoney(balanceSheetData.totalLiabilitiesAndEquity, storeSettings.currency, decimals)}
                   </span>
                 </div>
+                {showAndroidDetails ? (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[360px] text-right text-sm">
                     <thead className="bg-slate-50 text-xs text-slate-600"><tr><th className="px-4 py-3">رقم الحساب</th><th className="px-4 py-3">الحساب</th><th className="px-4 py-3">الرصيد</th></tr></thead>
@@ -627,6 +640,26 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
                     <tfoot className="bg-slate-50 font-black"><tr><td colSpan={2} className="px-4 py-3">إجمالي الخصوم وحقوق الملكية</td><td className="px-4 py-3">{formatNumber(balanceSheetData.totalLiabilitiesAndEquity ?? (balanceSheetData.totalLiabilities + balanceSheetData.totalEquity + balanceSheetData.netIncome), decimals)}</td></tr></tfoot>
                   </table>
                 </div>
+                ) : (
+                <div className="divide-y divide-slate-100">
+                  {balanceSheetData.liabilities.map((row: any) => (
+                    <div key={row.code} className="px-4 py-3 flex justify-between items-center text-sm">
+                      <span><span className="font-mono text-xs text-slate-400 ml-2">[{row.code}]</span><span className="font-bold text-slate-800">{row.name}</span></span>
+                      <span className="font-bold text-slate-900">{formatNumber(row.balance, decimals)}</span>
+                    </div>
+                  ))}
+                  {balanceSheetData.equity.map((row: any) => (
+                    <div key={row.code} className="px-4 py-3 flex justify-between items-center text-sm">
+                      <span><span className="font-mono text-xs text-slate-400 ml-2">[{row.code}]</span><span className="font-bold text-slate-800">{row.name}</span></span>
+                      <span className="font-bold text-slate-900">{formatNumber(row.balance, decimals)}</span>
+                    </div>
+                  ))}
+                  <div className="px-4 py-3 flex justify-between items-center text-sm bg-slate-50">
+                    <span className="font-bold text-indigo-700">صافي الدخل التراكمي للفترة الجارية</span>
+                    <span className="font-black text-indigo-700">{formatNumber(balanceSheetData.netIncome, decimals)}</span>
+                  </div>
+                </div>
+                )}
               </div>
             </div>
           </div>
@@ -665,6 +698,7 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
               </div>
             </div>
 
+            {showAndroidDetails && (
             <div className="bg-white rounded-2xl border border-slate-200 p-5">
               <h3 className="mb-3 text-base font-bold text-slate-900">تفاصيل حركات الصندوق والبنك</h3>
               <p className="mb-3 text-xs text-slate-500">حركات الحسابات النقدية والبنكية المعرفة في دليل الحسابات ضمن الفترة المحددة.</p>
@@ -687,6 +721,7 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
                 </table>
               </div>
             </div>
+            )}
 
             <div className="bg-white rounded-2xl border border-slate-200 p-5">
               <div className="flex items-center justify-between mb-4">
