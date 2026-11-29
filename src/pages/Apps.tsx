@@ -4,7 +4,7 @@ import {
   Search, ShoppingBag, RotateCcw, Package, ClipboardCheck, ShoppingCart,
   Users, Truck, UserCircle, UserCheck, DollarSign, Tag, Building2,
   Smartphone, Clock, Wallet, FileText, RefreshCw, Settings, ArrowLeft,
-  LayoutDashboard, Sparkles, X
+  LayoutDashboard, Sparkles, X, BookOpen
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -48,6 +48,7 @@ const groups = [
     items: [
       { to: '/', label: 'لوحة التحكم', detail: 'مؤشرات الأداء والملخص اليومي', icon: LayoutDashboard, permission: 'view_dashboard' },
       { to: '/reports', label: 'التقارير', detail: 'تقارير المبيعات والأرباح', icon: FileText, permission: 'view_reports' },
+      { to: '/guide', label: 'دليل الاستخدام', detail: 'شرح وظائف النظام دون اتصال بالإنترنت', icon: BookOpen, permission: null },
       { to: '/sync-status', label: 'حالة المزامنة', detail: 'متابعة الاتصال والمزامنة', icon: RefreshCw, permission: 'manage_settings' },
       { to: '/settings', label: 'الإعدادات', detail: 'تهيئة المنشأة والنظام', icon: Settings, permission: 'manage_settings' },
     ],
@@ -60,7 +61,7 @@ export default function Apps() {
   const visibleGroups = useMemo(() => groups.map(group => ({
     ...group,
     items: group.items.filter(item =>
-      (user?.role === 'admin' || user?.permissions?.includes(item.permission)) &&
+      (item.permission === null || user?.role === 'admin' || user?.permissions?.includes(item.permission)) &&
       (!query.trim() || `${item.label} ${item.detail}`.toLowerCase().includes(query.trim().toLowerCase()))
     ),
   })).filter(group => group.items.length > 0), [user, query]);
