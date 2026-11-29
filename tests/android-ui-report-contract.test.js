@@ -75,10 +75,10 @@ test('Android dialogs remain scrollable within short viewport height', () => {
 });
 
 
-test('Android full-height inventory, reports and purchasing workspaces own page scrolling', () => {
+test('Android full-height workspace pages own vertical scrolling', () => {
   const css = read('../src/index.css');
-  for (const page of ['lineage-inventory-page', 'lineage-reports-page', 'lineage-purchases-page']) {
-    assert.match(css, new RegExp('\\.android-app-content:has\\(> \\.' + page + '\\)'));
+  assert.match(css, /\.android-app-content:has\(> :is\(\.lineage-inventory-page, \.lineage-reports-page, \.lineage-purchases-page, \.lineage-returns-page, \.lineage-customers-page\)\)/);
+  for (const page of ['lineage-inventory-page', 'lineage-reports-page', 'lineage-purchases-page', 'lineage-returns-page', 'lineage-customers-page']) {
     assert.match(css, new RegExp('\\.' + page + '[\\s\\S]*?overflow-y: auto'));
   }
 });
