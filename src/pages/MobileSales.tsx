@@ -627,7 +627,7 @@ const MobileSales: React.FC = () => {
         </button>
       </div>
 
-      <div className="flex-1 flex flex-col items-center justify-center relative">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col items-center justify-center relative">
         <div className="w-full aspect-square max-w-sm bg-transparent rounded-3xl overflow-hidden border-4 border-indigo-500/50 relative">
           <div id="mobile-reader" className="w-full h-full" />
           {!isScannerOpen && (
