@@ -60,6 +60,9 @@ export default function POS() {
   const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | 'all'>('all');
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCartExpanded, setIsCartExpanded] = useState(false);
+  const cartSheetTouchStartY = useRef<number | null>(null);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [pointsToRedeem, setPointsToRedeem] = useState(0);
   const [completedOrder, setCompletedOrder] = useState<{ order: Order; items: OrderItem[] } | null>(null);
@@ -184,6 +187,14 @@ export default function POS() {
   }, [pointsToRedeem, setLoyaltyDiscount]);
 
   const taxSummary = getTaxSummary(roundMoney(pointsToRedeem * 0.1));
+  const cartQuantity = items.reduce((sum, item) => sum + Number(item.cartQuantity || 0), 0);
+
+  useEffect(() => {
+    if (completedOrder) {
+      setIsCartOpen(false);
+      setIsCartExpanded(false);
+    }
+  }, [completedOrder]);
 
   const {
     products: allProducts,
@@ -807,8 +818,52 @@ export default function POS() {
         </div>
       </div>
 
+      {items.length > 0 && (
+        <div className="lineage-pos-cart-summary">
+          <button
+            type="button"
+            onClick={() => { setIsCartOpen(true); setIsCartExpanded(false); }}
+            aria-expanded={isCartOpen}
+            className="flex w-full items-center justify-between gap-3 rounded-2xl bg-indigo-600 px-4 py-3 text-white shadow-xl"
+          >
+            <span className="flex min-w-0 flex-col items-start">
+              <span className="text-[11px] font-bold text-indigo-100">{items.length} صنف · {formatQty(cartQuantity, qtyDecimals)} وحدة</span>
+              <span className="text-lg font-black tabular-nums">{formatMoney(taxSummary.netAmount, storeSettings.currency, decimals)}</span>
+            </span>
+            <span className="shrink-0 rounded-xl bg-white px-4 py-2 text-sm font-black text-indigo-700">عرض السلة</span>
+          </button>
+        </div>
+      )}
+
+      {isCartOpen && (
+        <button
+          type="button"
+          className="lineage-pos-cart-backdrop"
+          aria-label="إغلاق السلة"
+          onClick={() => { setIsCartOpen(false); setIsCartExpanded(false); }}
+        />
+      )}
+
       {/* Cart Section */}
-      <div className="lineage-pos-cart-panel z-10 flex h-[42dvh] max-h-[48dvh] w-full min-h-0 shrink-0 flex-col border-t border-slate-200 bg-white lg:h-auto lg:max-h-none lg:w-[410px] lg:border-r lg:border-t-0">
+      <div className={`lineage-pos-cart-panel z-10 flex min-h-0 shrink-0 flex-col border-t border-slate-200 bg-white lg:h-auto lg:max-h-none lg:w-[410px] lg:border-r lg:border-t-0 ${isCartOpen ? 'is-open' : 'is-closed'} ${isCartExpanded ? 'is-expanded' : ''}`} data-cart-open={isCartOpen ? 'true' : 'false'}>
+        <button
+          type="button"
+          className="lineage-pos-cart-sheet-handle"
+          aria-label={isCartExpanded ? "تصغير السلة" : "توسيع السلة"}
+          onClick={() => setIsCartExpanded((expanded) => !expanded)}
+          onTouchStart={(event) => { cartSheetTouchStartY.current = event.touches[0]?.clientY ?? null; }}
+          onTouchEnd={(event) => {
+            const startY = cartSheetTouchStartY.current;
+            const endY = event.changedTouches[0]?.clientY;
+            cartSheetTouchStartY.current = null;
+            if (startY == null || endY == null) return;
+            const delta = startY - endY;
+            if (delta > 28) setIsCartExpanded(true);
+            else if (delta < -28) setIsCartExpanded(false);
+          }}
+        >
+          <span />
+        </button>
         {/* Cart Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50/70 p-3 sm:p-4">
           <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
@@ -836,6 +891,14 @@ export default function POS() {
                 <Trash2 className="w-4 h-4" />
               </button>
             )}
+            <button
+              type="button"
+              className="lineage-pos-cart-close"
+              aria-label="إغلاق السلة"
+              onClick={() => { setIsCartOpen(false); setIsCartExpanded(false); }}
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
@@ -980,7 +1043,7 @@ export default function POS() {
         </div>
 
         {/* Cart Totals & Actions */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 shrink-0">
+        <div className="lineage-pos-cart-footer p-4 bg-slate-50 border-t border-slate-200 shrink-0">
           {/* Customer Selection */}
           <div className="mb-3">
             {selectedCustomer ? (
