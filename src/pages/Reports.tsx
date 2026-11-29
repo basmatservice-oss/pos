@@ -1,4 +1,5 @@
 import { useState, useRef, useMemo } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { getFirstPosRecordWhereEquals, getPosRecordsWhereEquals } from '../services/posDataAccess';
 import { usePosEntityRecords } from '../hooks/usePosEntityRecords';
 import type { Order, OrderItem, Purchase, PurchaseItem, Product } from '../db/db';
@@ -56,6 +57,7 @@ import { buildOperationalProductReport } from '../utils/operationalProductReport
 import { getImmutableSaleLineCostTotal } from '../utils/salesCostSnapshot';
 
 export default function Reports() {
+  const isAndroidApp = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
   const { user } = useAuth();
   const [activeMainTab, setActiveMainTab] = useState<'overview' | 'products' | 'operations' | 'financial'>('overview');
   const [productReportMode, setProductReportMode] = useState<'all' | 'selected'>('all');
@@ -552,7 +554,7 @@ export default function Reports() {
           </div>
         </div>
 
-        {activeMainTab !== 'financial' && (
+        {isAndroidApp && activeMainTab !== 'financial' && (
           <ReportExportActions business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} title={activeMainTab === 'overview'
             ? 'نظرة عامة للمبيعات'
             : activeMainTab === 'products'
@@ -1041,12 +1043,12 @@ export default function Reports() {
       )}
 
       {activeMainTab === 'operations' && (
-        <OperationalReports startDate={stats.startDate} endDate={stats.endDate} currency={storeSettings.currency} decimals={decimals} quantityDecimals={qtyDecimals} business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} />
+        <OperationalReports startDate={stats.startDate} endDate={stats.endDate} currency={storeSettings.currency} decimals={decimals} quantityDecimals={qtyDecimals} business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} showAndroidDetails={isAndroidApp} />
       )}
 
       {activeMainTab === 'financial' && (
         <div className="flex-1 overflow-hidden">
-          <FinancialReport onViewReceipt={handleViewReceipt} onViewPurchase={handleViewPurchase} />
+          <FinancialReport onViewReceipt={handleViewReceipt} onViewPurchase={handleViewPurchase} showAndroidDetails={isAndroidApp} />
         </div>
       )}
 
