@@ -44,6 +44,34 @@ export function buildOperationalReports({
   const buyReturns = purchaseReturns.filter((row) => inRange(row.createdAt, start, end));
   const purchaseIds = new Set(buys.map((row) => String(row.id)));
   const purchaseReturnIds = new Set(buyReturns.map((row) => String(row.id)));
+  const purchaseReturnById = new Map(buyReturns.map((row) => [String(row.id), row]));
+  const purchaseReturnRows = buyReturns.map((row) => ({
+    id: row.id,
+    returnNumber: row.returnNumber || row.id,
+    originalPurchaseId: row.originalPurchaseId,
+    supplierName: row.supplierName || 'مورد غير محدد',
+    date: row.createdAt,
+    refundMethod: row.refundMethod,
+    reason: row.reason || '',
+    totalReturn: amount(row.totalReturn),
+  })).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const purchaseReturnItemRows = purchaseReturnItems
+    .filter((item) => purchaseReturnIds.has(String(item.purchaseReturnId)))
+    .map((item) => {
+      const parent = purchaseReturnById.get(String(item.purchaseReturnId));
+      return {
+        id: item.id,
+        purchaseReturnId: item.purchaseReturnId,
+        returnNumber: parent?.returnNumber || item.purchaseReturnId,
+        supplierName: parent?.supplierName || 'مورد غير محدد',
+        date: parent?.createdAt || item.createdAt || '',
+        productName: item.productName || 'صنف غير معروف',
+        quantity: amount(item.quantity),
+        costPrice: amount(item.costPrice),
+        total: amount(item.total),
+        batchId: item.batchId || '',
+      };
+    });
   const purchaseProductGroups = new Map();
   for (const item of purchaseItems) {
     if (!purchaseIds.has(String(item.purchaseId))) continue;
@@ -451,6 +479,7 @@ export function buildOperationalReports({
     purchases: { count: buys.length, gross: buys.reduce((sum, row) => sum + amount(row.totalAmount), 0),
       paid: buys.reduce((sum, row) => sum + amount(row.paidAmount), 0),
       returns: buyReturns.reduce((sum, row) => sum + amount(row.totalReturn), 0) },
+    purchaseReturns: { count: buyReturns.length, total: buyReturns.reduce((sum, row) => sum + amount(row.totalReturn), 0), rows: purchaseReturnRows, items: purchaseReturnItemRows },
     payments: paymentTotals,
     staff: staffRows,
     customers: customerRows,
