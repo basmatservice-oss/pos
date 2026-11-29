@@ -7,9 +7,28 @@ export type ReportBusinessInfo = { name?: string; address?: string; phone?: stri
 const cleanFileName = (value: string): string =>
   value.trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '_').slice(0, 90) || 'report';
 
+export async function saveCsvContent(title: string, content: string): Promise<void> {
+  const fileName = `${cleanFileName(title)}_${new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').replace('Z', '')}.csv`;
+  if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
+    await posDocumentPrint.saveCsv({ fileName, content });
+    return;
+  }
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
 const csvCell = (value: CellValue): string => {
   const text = value == null ? '' : String(value);
-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  const safeText = typeof value === 'string' && /^[\s\u0000]*[=+@-]/.test(text) ? "'" + text : text;
+  return `"${safeText.replace(/"/g, '""')}"`;
 };
 
 const cellText = (cell: Element): string =>
@@ -62,21 +81,7 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
   }
 
   const content = '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
-  const fileName = `${cleanFileName(title)}_${new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').replace('Z', '')}.csv`;
-  if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
-    await posDocumentPrint.saveCsv({ fileName, content });
-    return;
-  }
-  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.style.display = 'none';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  await saveCsvContent(title, content);
 }
 
 const buildPrintDocument = (title: string, element: HTMLElement, business?: ReportBusinessInfo): string => {
