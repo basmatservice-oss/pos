@@ -47,6 +47,7 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
   const journalEntries = usePosEntityRecords<any>('journalEntries');
   const transactions = usePosEntityRecords<any>('transactions');
   const accounts = usePosEntityRecords<any>('accounts');
+  const cashBankAccountCodes = useMemo(() => new Set(accounts.filter((account) => account.type === 'asset' && /cash|bank|صندوق|نقد|بنك|مصرف/i.test(String(account.name || '') + ' ' + String(account.code || ''))).map((account) => String(account.code))), [accounts]);
   const customers = usePosEntityRecords<any>('customers');
   const suppliers = usePosEntityRecords<any>('suppliers');
 
@@ -666,12 +667,12 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
 
             <div className="bg-white rounded-2xl border border-slate-200 p-5">
               <h3 className="mb-3 text-base font-bold text-slate-900">تفاصيل حركات الصندوق والبنك</h3>
-              <p className="mb-3 text-xs text-slate-500">حركات الحسابات النقدية 1010 والبنكية 1020 ضمن الفترة المحددة.</p>
+              <p className="mb-3 text-xs text-slate-500">حركات الحسابات النقدية والبنكية المعرفة في دليل الحسابات ضمن الفترة المحددة.</p>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px] text-right text-xs tabular-nums">
                   <thead className="bg-slate-50 border-b border-slate-200"><tr><th className="px-3 py-2">التاريخ</th><th className="px-3 py-2">الحساب</th><th className="px-3 py-2">البيان</th><th className="px-3 py-2">المرجع</th><th className="px-3 py-2">مدين</th><th className="px-3 py-2">دائن</th></tr></thead>
                   <tbody className="divide-y divide-slate-100">
-                    {ledgerLines.filter((line) => String(line.accountId) === '1010' || String(line.accountId) === '1020').map((line, index) => (
+                    {ledgerLines.filter((line) => cashBankAccountCodes.has(String(line.accountId))).map((line, index) => (
                       <tr key={line.id ?? index}>
                         <td className="px-3 py-2">{format(new Date(line.date), 'yyyy-MM-dd HH:mm')}</td>
                         <td className="px-3 py-2 font-bold">{line.accountName}</td>
@@ -681,7 +682,7 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
                         <td className="px-3 py-2">{formatNumber(line.credit, decimals)}</td>
                       </tr>
                     ))}
-                    {!ledgerLines.some((line) => String(line.accountId) === '1010' || String(line.accountId) === '1020') && <tr><td colSpan={6} className="px-3 py-6 text-center text-slate-400">لا توجد حركات نقدية أو بنكية في الفترة المحددة</td></tr>}
+                    {!ledgerLines.some((line) => cashBankAccountCodes.has(String(line.accountId))) && <tr><td colSpan={6} className="px-3 py-6 text-center text-slate-400">لا توجد حركات نقدية أو بنكية في الفترة المحددة</td></tr>}
                   </tbody>
                 </table>
               </div>
