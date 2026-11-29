@@ -110,23 +110,39 @@ jobs:
           cp native/android/MainActivity.kt android/app/src/main/java/com/smartpos/studio/
           npx cap sync android
 
-      - name: Build installable debug APK
+      - name: Build modern Android APK (Android 12-16)
         working-directory: android
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug
 
-      - name: Create two identical APK deliverables
+      - name: Save modern Android APK
         shell: bash
         run: |
           mkdir -p artifacts
-          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/SmartPOS-Android-1.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/SmartPOS-Android-2.apk
-          APK1_SHA=$(sha256sum artifacts/SmartPOS-Android-1.apk | cut -d ' ' -f 1)
-          APK2_SHA=$(sha256sum artifacts/SmartPOS-Android-2.apk | cut -d ' ' -f 1)
-          echo "Android APK 1 SHA256: $APK1_SHA"
-          echo "Android APK 2 SHA256: $APK2_SHA"
-          test "$APK1_SHA" = "$APK2_SHA"
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/SmartPOS-Android-Modern-12-16.apk
+          sha256sum artifacts/SmartPOS-Android-Modern-12-16.apk
+
+      - name: Build legacy Android web assets (Android 8-11)
+        run: |
+          npm run build:native:legacy
+          npm run test:native-bundle
+          npm run test:android-legacy-bundle
+          npx cap sync android
+
+      - name: Build legacy Android APK (Android 8-11)
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Save legacy Android APK and verify distinct outputs
+        shell: bash
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/SmartPOS-Android-Compatible-8-11.apk
+          MODERN_SHA=$(sha256sum artifacts/SmartPOS-Android-Modern-12-16.apk | cut -d ' ' -f 1)
+          LEGACY_SHA=$(sha256sum artifacts/SmartPOS-Android-Compatible-8-11.apk | cut -d ' ' -f 1)
+          echo "Modern Android APK SHA256: $MODERN_SHA"
+          echo "Compatible Android APK SHA256: $LEGACY_SHA"
+          test "$MODERN_SHA" != "$LEGACY_SHA"
 
       - name: Upload Android APKs
         uses: actions/upload-artifact@v4
