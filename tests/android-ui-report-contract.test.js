@@ -30,6 +30,8 @@ test('Android POS uses a product-first cart summary and an accessible expandable
   assert.match(css, /\.android-app-shell \.lineage-pos-cart-summary/);
   assert.match(css, /@media \(max-width: 767px\) and \(orientation: portrait\)/);
   assert.match(css, /@media \(min-width: 768px\) and \(max-width: 1023px\)/);
+  assert.match(css, /@media \(orientation: landscape\) and \(max-height: 600px\)/);
+  assert.match(css, /lineage-pos-cart-footer \{[\s\S]*overflow-y: auto/);
   assert.match(css, /\.android-app-shell \.lineage-pos-page > \.lineage-pos-cart-panel/);
 });
 
