@@ -141,19 +141,20 @@ test('Android sales and purchase receipt previews preserve thermal width and rem
 });
 
 
-test('every operational report section containing tables has its own PDF/CSV export action', () => {
+test('operational table reports expose individual PDF/CSV export actions', () => {
   const operational = read('../src/components/OperationalReports.tsx');
-  const sections = operational.split('<div className={section} data-report-section').slice(1);
-  const tabularSections = sections.filter((section) => {
-    const end = section.indexOf('<div className={section} data-report-section');
-    const content = end >= 0 ? section.slice(0, end) : section;
-    return /<table/.test(content);
-  });
-  assert.ok(tabularSections.length >= 14, 'expected the detailed operational report sections to remain present');
-  for (const section of tabularSections) {
-    const end = section.indexOf('<div className={section} data-report-section');
-    const content = end >= 0 ? section.slice(0, end) : section;
-    assert.match(content, /ReportExportActions/, 'tabular operational report section is missing PDF/CSV export');
+  const headings = [
+    'ملخص النشاط للفترة', 'صافي المبيعات حسب وسيلة الدفع', 'مرتجعات المبيعات',
+    'المصروفات حسب التصنيف', 'أداء الموظفين حسب منفذ الفاتورة', 'العملاء الأكثر شراءً',
+    'الموردون والمشتريات', 'مرتجعات المشتريات', 'الأصناف الأكثر شراءً بعد خصم المرتجعات',
+    'دوران المخزون والأصناف الراكدة', 'أعمار ديون العملاء والموردين',
+    'الورديات وتسوية الصندوق', 'الحسابات البنكية والضرائب', 'الحضور والرواتب',
+    'حركة المخزون بالوحدة الأساسية'
+  ];
+  for (const heading of headings) {
+    const index = operational.indexOf(heading);
+    assert.ok(index >= 0, 'missing operational report: ' + heading);
+    assert.match(operational.slice(index, index + 420), /ReportExportActions/, 'missing export action: ' + heading);
   }
 });
 
