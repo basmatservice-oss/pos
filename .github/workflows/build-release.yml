@@ -3,9 +3,6 @@ name: Build Smart POS Android Package
 # Build final packages automatically whenever the packaging branch changes.
 # Manual dispatch remains available for an explicit rebuild.
 on:
-  push:
-    branches:
-      - "packaging/capacitor-electron22-win7-android8"
   workflow_dispatch:
 
 permissions:
