@@ -21,7 +21,9 @@
     "lint": "tsc --noEmit",
     "test:unit": "node --import tsx --test tests/*.test.js tests/*.test.ts",
     "build:native": "cross-env POS_NATIVE_SQLITE_BUILD=1 vite build",
-    "test:native-bundle": "node tests/native-bundle-check.cjs"
+    "test:native-bundle": "node tests/native-bundle-check.cjs",
+    "build:native:legacy": "cross-env POS_NATIVE_SQLITE_BUILD=1 POS_ANDROID_LEGACY_BUILD=1 vite build",
+    "test:android-legacy-bundle": "node tests/android-legacy-bundle-check.cjs"
   },
   "dependencies": {
     "@capacitor/android": "7.4.3",
@@ -83,7 +85,9 @@
     "tailwindcss": "^4.1.14",
     "typescript": "~5.8.2",
     "wait-on": "^9.0.4",
-    "dexie": "^4.3.0"
+    "dexie": "^4.3.0",
+    "@vitejs/plugin-legacy": "^6.1.1",
+    "@csstools/postcss-cascade-layers": "^5.0.2"
   },
   "build": {
     "appId": "com.smartpos.studio",
