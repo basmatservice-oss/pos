@@ -3,6 +3,13 @@ name: Build Smart POS Android Package
 # Build the Android 12-16 APK only when explicitly dispatched.
 on:
   workflow_dispatch:
+  # One-time-safe remote trigger: changing this workflow on the packaging branch
+  # runs the same validation gates before producing the requested APK.
+  push:
+    branches:
+      - packaging/capacitor-electron22-win7-android8
+    paths:
+      - '.github/workflows/build-release.yml'
 
 permissions:
   contents: read
@@ -40,6 +47,18 @@ jobs:
 
       - name: Install project dependencies and reconcile lockfile
         run: npm install --no-audit --no-fund
+
+      - name: Rebuild SQLite test driver
+        run: npm rebuild better-sqlite3
+
+      - name: Run unit and Android UI contract tests
+        run: npm run test:unit
+
+      - name: Validate TypeScript
+        run: npm run lint
+
+      - name: Build browser frontend
+        run: npm run build
 
       - name: Build native SQLite renderer without Dexie
         run: npm run build:native
