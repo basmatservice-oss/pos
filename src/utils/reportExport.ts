@@ -107,12 +107,18 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
 const buildPrintDocument = (title: string, element: HTMLElement, business?: ReportBusinessInfo): string => {
   const clone = element.cloneNode(true) as HTMLElement;
   clone.querySelectorAll('.report-export-actions,input,select,textarea,[data-no-print]').forEach((node) => node.remove());
-  const stylesheets = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'))
-    .map((link) => link.href)
-    .filter(Boolean)
-    .map((href) => `<link rel="stylesheet" href="${href.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`)
-    .join('');
+  // The Android print WebView is separate from Capacitor's main WebView, so it
+  // cannot resolve the app's https://localhost asset URLs. Inline accessible CSS
+  // rules to make the exported document self-contained.
+  const linkedStyles = Array.from(document.styleSheets).map((sheet) => {
+    try {
+      return Array.from(sheet.cssRules).map((rule) => rule.cssText).join('\\n');
+    } catch {
+      return '';
+    }
+  }).filter(Boolean).map((css) => `<style>${css.replace(/<\\/style/gi, '<\\\\/style')}</style>`).join('');
   const inlineStyles = Array.from(document.querySelectorAll('style')).map((style) => style.outerHTML).join('');
+  const stylesheets = linkedStyles + inlineStyles;
   const period = escapeHtml(reportMetadata(element, 'data-report-period'));
   const filters = escapeHtml(reportMetadata(element, 'data-report-filters'));
   const businessDetails = [business?.name, business?.address, business?.phone, business?.taxNumber ? 'الرقم الضريبي: ' + business.taxNumber : ''].filter(Boolean).map((value) => escapeHtml(String(value))).join(' | ');
@@ -144,7 +150,7 @@ const buildPrintDocument = (title: string, element: HTMLElement, business?: Repo
       .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: none !important; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     </style>`;
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${safeTitle}</title>${stylesheets}${inlineStyles}${exportStyles}</head><body><header class="report-print-heading"><h1>${safeTitle}</h1>${businessDetails ? `<p>${businessDetails}</p>` : ''}<p>تاريخ التصدير: ${new Date().toLocaleString()}${period ? ` | الفترة: ${period}` : ''}${filters ? ` | الفلاتر: ${filters}` : ''}</p></header><main>${clone.innerHTML}</main></body></html>`;
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${safeTitle}</title>${stylesheets}${exportStyles}</head><body><header class="report-print-heading"><h1>${safeTitle}</h1>${businessDetails ? `<p>${businessDetails}</p>` : ''}<p>تاريخ التصدير: ${new Date().toLocaleString()}${period ? ` | الفترة: ${period}` : ''}${filters ? ` | الفلاتر: ${filters}` : ''}</p></header><main>${clone.innerHTML}</main></body></html>`;
 };
 
 export async function exportReportSectionPdf(title: string, element: HTMLElement, business?: ReportBusinessInfo): Promise<void> {
