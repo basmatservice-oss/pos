@@ -77,6 +77,13 @@ export default function OperationalReports({ startDate, endDate, currency, decim
     expenses, payrolls, employees, customers, suppliers, customerPayments, supplierPayments, inventoryMovements, inventoryBatches, shifts, shiftMovements, accounts, transactions, attendance, products, branchFilter, supplierFilter, customerFilter, ordersById, purchasesById]);
 
   const money = (value: number) => formatNumber(value, decimals) + ' ' + currency;
+  const activeFilterSummary = [
+    branchFilter !== 'all' ? 'الفرع: ' + (branches.find((row) => String(row.id) === branchFilter)?.name || branchFilter) : '',
+    cashierFilter !== 'all' ? 'الكاشير: ' + cashierFilter : '',
+    paymentFilter !== 'all' ? 'وسيلة الدفع: ' + paymentFilter : '',
+    customerFilter !== 'all' ? 'العميل: ' + (customers.find((row) => String(row.id) === customerFilter)?.name || customerFilter) : '',
+    supplierFilter !== 'all' ? 'المورد: ' + (suppliers.find((row) => String(row.id) === supplierFilter)?.name || supplierFilter) : '',
+  ].filter(Boolean).join('، ') || 'كل السجلات المطابقة للفترة';
   const section = 'rounded-xl border border-slate-200 p-3 min-w-0';
   const table = 'w-full min-w-[420px] text-right text-sm';
   const empty = (columns: number) => <tr><td colSpan={columns} className="p-4 text-center text-slate-400">لا توجد بيانات في الفترة المحددة</td></tr>;
@@ -204,7 +211,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           </select>
         </label>
       </div>
-      <div className={section} data-report-section data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
+      <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">ملخص النشاط للفترة</h4><ReportExportActions title="ملخص النشاط للفترة" compact /></div>
         <div className="overflow-x-auto"><table className={table}>
           <thead className="bg-slate-50 text-xs"><tr><th className="p-2">المؤشر</th><th className="p-2">العدد</th><th className="p-2">القيمة</th></tr></thead>
