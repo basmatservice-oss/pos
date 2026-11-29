@@ -3345,3 +3345,54 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
   body.theme-lineageos24 .lineage-pos-page > .lineage-pos-cart-panel.is-open { display: flex !important; }
   body.theme-lineageos24 .lineage-pos-page > .lineage-pos-cart-panel.is-expanded { height: min(84dvh, 52rem); }
 }
+
+
+/* Dedicated mobile-sales shell: reserve system insets and keep checkout reachable. */
+.lineage-mobile-shell {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  padding-top: env(safe-area-inset-top);
+}
+.lineage-mobile-app {
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+.lineage-mobile-header {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.lineage-mobile-nav {
+  flex: 0 0 auto;
+  min-height: calc(4.25rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(.75rem + env(safe-area-inset-bottom));
+}
+.lineage-mobile-checkout-modal {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.lineage-mobile-cart-summary {
+  bottom: calc(4.25rem + env(safe-area-inset-bottom) + .45rem);
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .lineage-mobile-shell { align-items: stretch; }
+  .lineage-mobile-app {
+    width: 100%;
+    max-width: none;
+    border-inline: 0;
+  }
+  .lineage-mobile-header {
+    padding-block: .4rem;
+  }
+  .lineage-mobile-nav {
+    min-height: calc(3.25rem + env(safe-area-inset-bottom));
+    padding-top: .3rem;
+    padding-bottom: calc(.3rem + env(safe-area-inset-bottom));
+  }
+  .lineage-mobile-app main > .flex-1.overflow-y-auto .grid.grid-cols-2 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
