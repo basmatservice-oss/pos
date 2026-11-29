@@ -63,7 +63,7 @@ export default function Apps() {
   const visibleGroups = useMemo(() => groups.map(group => ({
     ...group,
     items: group.items.filter(item =>
-      (!item.androidOnly || isAndroidApp) &&
+      (!('androidOnly' in item) || !item.androidOnly || isAndroidApp) &&
       (item.permission === null || user?.role === 'admin' || user?.permissions?.includes(item.permission)) &&
       (!query.trim() || `${item.label} ${item.detail}`.toLowerCase().includes(query.trim().toLowerCase()))
     ),
