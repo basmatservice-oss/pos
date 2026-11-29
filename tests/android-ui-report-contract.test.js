@@ -77,8 +77,8 @@ test('Android dialogs remain scrollable within short viewport height', () => {
 
 test('Android full-height workspace pages own vertical scrolling', () => {
   const css = read('../src/index.css');
-  assert.match(css, /\.android-app-content:has\(> :is\(\.lineage-inventory-page, \.lineage-reports-page, \.lineage-purchases-page, \.lineage-returns-page, \.lineage-customers-page\)\)/);
-  for (const page of ['lineage-inventory-page', 'lineage-reports-page', 'lineage-purchases-page', 'lineage-returns-page', 'lineage-customers-page']) {
+  assert.match(css, /\.android-app-content:has\(> :is\(\.lineage-inventory-page, \.lineage-reports-page, \.lineage-purchases-page, \.lineage-returns-page, \.lineage-customers-page, \.lineage-expenses-page, \.lineage-suppliers-page, \.lineage-employees-page, \.lineage-attendance-page, \.lineage-shifts-page, \.lineage-dashboard-page, \.lineage-apps-page\)\)/);
+  for (const page of ["lineage-inventory-page","lineage-reports-page","lineage-purchases-page","lineage-returns-page","lineage-customers-page","lineage-expenses-page","lineage-suppliers-page","lineage-employees-page","lineage-attendance-page","lineage-shifts-page","lineage-dashboard-page","lineage-apps-page"]) {
     assert.match(css, new RegExp('\\.' + page + '[\\s\\S]*?overflow-y: auto'));
   }
 });
