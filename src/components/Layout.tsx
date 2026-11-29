@@ -363,7 +363,6 @@ export default function Layout() {
             </div>
             <div className="flex items-center gap-2">
               {deviceRole === 'client' && <SyncIndicator />}
-              <button onClick={() => navigate('/apps')} aria-label="التطبيقات" className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700"><LayoutGrid className="h-4 w-4" /></button>
               <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1.5 text-[10px] font-bold text-emerald-700">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> {isStandaloneAndroid ? 'مستقل' : 'عميل'}
               </span>
