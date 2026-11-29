@@ -19,7 +19,7 @@ export default defineConfig(({mode}) => {
     },
   };
   return {
-    plugins: [react(), tailwindcss(), ...(androidLegacyBuild ? [legacy({ targets: ['chrome >= 60'], modernTargets: ['chrome >= 87'], renderLegacyChunks: true, polyfills: true })] : []), ...(nativeSqliteBuild ? [nativeDatabaseAdapter] : [])],
+    plugins: [react(), tailwindcss(), ...(androidLegacyBuild ? [legacy({ targets: ['chrome >= 60'], modernTargets: ['chrome >= 61'], renderLegacyChunks: true, polyfills: true, modernPolyfills: true })] : []), ...(nativeSqliteBuild ? [nativeDatabaseAdapter] : [])],
     base: './',
     build: {
       ...(androidLegacyBuild ? { target: 'chrome60', cssCodeSplit: false } : {}),
