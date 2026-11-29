@@ -12,11 +12,12 @@ import {
   startOfMonth,
   endOfMonth,
 } from 'date-fns';
-import { FileText, Activity, BookOpen, Calendar, Receipt, Scale, Clock, Wallet } from 'lucide-react';
+import { FileText, Activity, BookOpen, Calendar, Receipt, Scale, Clock, Wallet, Download } from 'lucide-react';
 import { apiService } from '../services/apiService';
 import { useSettings } from '../hooks/useSettings';
 import { formatMoney, formatNumber } from '../utils/format';
 import { getImmutableSaleLineCostTotal } from '../utils/salesCostSnapshot.js';
+import { saveCsvContent } from '../utils/reportExport';
 
 interface FinancialReportProps {
   onViewReceipt?: (order: Order) => void;
@@ -267,6 +268,21 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase, showAnd
     };
   }, [serverReport, accounts]);
 
+  const exportTrialBalanceCSV = async () => {
+    const headers = ['رقم الحساب', 'اسم الحساب', 'افتتاحي مدين', 'افتتاحي دائن', 'حركة مدين', 'حركة دائن', 'ختامي مدين', 'ختامي دائن'];
+    const rows = trialBalanceRows.map((account: any) => [
+      account.code, account.name, account.openingDebit, account.openingCredit,
+      account.periodDebit, account.periodCredit, account.closingDebit, account.closingCredit,
+    ]);
+    const cell = (value: unknown) => {
+      const text = String(value ?? '');
+      const safe = typeof value === 'string' && /^[\s\u0000]*[=+@-]/.test(text) ? "'" + text : text;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    };
+    const content = '\uFEFF' + [headers, ...rows].map((row) => row.map(cell).join(',')).join('\r\n');
+    await saveCsvContent('ميزان المراجعة التفصيلي', content);
+  };
+
   const trialBalanceRows = useMemo(() => {
     if (serverReport?.trialBalance) return serverReport.trialBalance;
     const map = new Map<string, any>();
@@ -510,7 +526,11 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase, showAnd
           <div className="space-y-6 tabular-nums">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-bold text-slate-900">ميزان المراجعة وقائمة الدخل (مفصول الضريبة)</h3>
-
+              {!showAndroidDetails && (
+                <button onClick={exportTrialBalanceCSV} className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">
+                  <Download className="h-4 w-4" /> تصدير CSV
+                </button>
+              )}
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
