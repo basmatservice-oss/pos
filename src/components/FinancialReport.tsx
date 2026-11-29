@@ -274,6 +274,15 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase, showAnd
       account.code, account.name, account.openingDebit, account.openingCredit,
       account.periodDebit, account.periodCredit, account.closingDebit, account.closingCredit,
     ]);
+    const totals = trialBalanceRows.reduce((sum: any, account: any) => ({
+      openingDebit: sum.openingDebit + Number(account.openingDebit || 0),
+      openingCredit: sum.openingCredit + Number(account.openingCredit || 0),
+      periodDebit: sum.periodDebit + Number(account.periodDebit || 0),
+      periodCredit: sum.periodCredit + Number(account.periodCredit || 0),
+      closingDebit: sum.closingDebit + Number(account.closingDebit || 0),
+      closingCredit: sum.closingCredit + Number(account.closingCredit || 0),
+    }), { openingDebit: 0, openingCredit: 0, periodDebit: 0, periodCredit: 0, closingDebit: 0, closingCredit: 0 });
+    rows.push(['', 'الإجمالي', totals.openingDebit, totals.openingCredit, totals.periodDebit, totals.periodCredit, totals.closingDebit, totals.closingCredit]);
     const cell = (value: unknown) => {
       const text = String(value ?? '');
       const safe = typeof value === 'string' && /^[\s\u0000]*[=+@-]/.test(text) ? "'" + text : text;
