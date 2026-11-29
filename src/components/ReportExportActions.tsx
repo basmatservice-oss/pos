@@ -1,17 +1,18 @@
 import type { MouseEvent } from 'react';
 import { Download, FileText } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { exportReportSectionCsv, exportReportSectionPdf } from '../utils/reportExport';
+import { exportReportSectionCsv, exportReportSectionPdf, type ReportBusinessInfo } from '../utils/reportExport';
 
 type Props = {
   title: string;
   compact?: boolean;
+  business?: ReportBusinessInfo;
 };
 
 const findReportScope = (button: HTMLButtonElement): HTMLElement | null =>
   button.closest('[data-report-section]') as HTMLElement | null;
 
-export default function ReportExportActions({ title, compact = false }: Props) {
+export default function ReportExportActions({ title, compact = false, business }: Props) {
   const handleCsv = async (event: MouseEvent<HTMLButtonElement>) => {
     const scope = findReportScope(event.currentTarget);
     if (!scope) {
@@ -19,7 +20,7 @@ export default function ReportExportActions({ title, compact = false }: Props) {
       return;
     }
     try {
-      await exportReportSectionCsv(title, scope);
+      await exportReportSectionCsv(title, scope, business);
       toast.success('تم حفظ ملف CSV في التنزيلات');
     } catch (error) {
       console.error('CSV report export failed:', error);
@@ -34,7 +35,7 @@ export default function ReportExportActions({ title, compact = false }: Props) {
       return;
     }
     try {
-      await exportReportSectionPdf(title, scope);
+      await exportReportSectionPdf(title, scope, business);
       toast.success('اختر «حفظ كملف PDF» من نافذة الطباعة');
     } catch (error) {
       console.error('PDF report export failed:', error);
