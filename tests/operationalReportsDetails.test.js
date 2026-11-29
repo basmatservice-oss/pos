@@ -55,13 +55,28 @@ test('operational reports include detailed cash, bank, shift and sales-tax movem
     }],
     returns: [{
       id: 'return-1',
-      receiptNumber: 'R-001',
+      returnNumber: 'SR-001',
+      originalReceiptNumber: 'S-001',
+      customerName: 'عميل الاختبار',
+      totalCostReversed: 8,
       originalOrderId: 'sale-1',
       createdAt: '2026-01-07T10:00:00.000Z',
       totalRefund: 12,
       taxAmount: 2,
       refundMethod: 'cash',
       shiftId: 'shift-1',
+    }],
+    returnItems: [{
+      id: 'return-item-1',
+      returnId: 'return-1',
+      productId: 5,
+      productName: 'صنف مرتجع',
+      quantity: 1,
+      condition: 'resalable',
+      unitPrice: 12,
+      costPrice: 8,
+      taxAmount: 2,
+      total: 12,
     }],
     shifts: [{
       id: 'shift-1',
@@ -90,6 +105,12 @@ test('operational reports include detailed cash, bank, shift and sales-tax movem
     ],
   });
 
+  assert.equal(report.salesReturns.count, 1);
+  assert.equal(report.salesReturns.total, 12);
+  assert.equal(report.salesReturns.rows[0].returnNumber, 'SR-001');
+  assert.equal(report.salesReturns.rows[0].totalCostReversed, 8);
+  assert.equal(report.salesReturns.items[0].quantity, 1);
+  assert.equal(report.salesReturns.items[0].condition, 'resalable');
   assert.equal(report.purchaseReturns.count, 1);
   assert.equal(report.purchaseReturns.total, 40);
   assert.equal(report.purchaseReturns.rows[0].returnNumber, 'PR-001');
