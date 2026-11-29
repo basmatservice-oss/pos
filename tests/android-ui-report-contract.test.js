@@ -73,3 +73,12 @@ test('Android dialogs remain scrollable within short viewport height', () => {
   assert.match(css, /\.android-app-shell \.lineage-dialog-panel\s*\{[^}]*overflow-y:\s*auto/s);
   assert.match(css, /\.android-app-shell \.lineage-dialog-backdrop\s*\{[^}]*overflow-y:\s*auto/s);
 });
+
+
+test('Android full-height inventory, reports and purchasing workspaces own page scrolling', () => {
+  const css = read('../src/index.css');
+  for (const page of ['lineage-inventory-page', 'lineage-reports-page', 'lineage-purchases-page']) {
+    assert.match(css, new RegExp('\\.android-app-content:has\\(> \\.' + page + '\\)'));
+    assert.match(css, new RegExp('\\.' + page + '[\\s\\S]*?overflow-y: auto'));
+  }
+});
