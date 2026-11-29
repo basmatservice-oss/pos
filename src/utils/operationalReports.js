@@ -496,7 +496,7 @@ export function buildOperationalReports({
       date: row.createdAt, type: 'ضريبة مبيعات', reference: row.receiptNumber || row.id, tax: amount(row.taxAmount),
     })),
     ...salesReturns.filter((row) => amount(row.taxAmount) !== 0).map((row) => ({
-      date: row.createdAt, type: 'ضريبة مرتجعات', reference: row.receiptNumber || row.id, tax: -amount(row.taxAmount),
+      date: row.createdAt, type: 'ضريبة مرتجعات', reference: row.returnNumber || row.receiptNumber || row.id, tax: -amount(row.taxAmount),
     })),
   ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   const attendanceRows = attendance.filter((row) => inRange(row.date || row.checkIn, start, end));
