@@ -2,6 +2,12 @@ package com.smartpos.studio
 
 import android.content.Context
 import android.graphics.Color
+import android.os.Build
+import android.os.Environment
+import android.content.ContentValues
+import android.provider.MediaStore
+import java.io.File
+import java.io.FileOutputStream
 import android.os.Handler
 import android.os.Looper
 import android.print.PrintAttributes
@@ -18,6 +24,53 @@ import com.getcapacitor.annotation.CapacitorPlugin
 
 @CapacitorPlugin(name = "PosDocumentPrint")
 class PosDocumentPrintPlugin : Plugin() {
+    @PluginMethod
+    fun saveCsv(call: PluginCall) {
+        val fileName = call.getString("fileName")?.trim()?.takeIf { it.isNotBlank() } ?: "POS-Report.csv"
+        val content = call.getString("content")
+        if (content == null) {
+            call.reject("محتوى ملف CSV مطلوب")
+            return
+        }
+        try {
+            val resolver = context.contentResolver
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                    put(MediaStore.Downloads.MIME_TYPE, "text/csv")
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    put(MediaStore.Downloads.IS_PENDING, 1)
+                }
+                val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: throw IllegalStateException("تعذر إنشاء ملف CSV في التنزيلات")
+                resolver.openOutputStream(uri)?.use { output ->
+                    output.write(content.toByteArray(Charsets.UTF_8))
+                    output.flush()
+                } ?: throw IllegalStateException("تعذر فتح ملف CSV للكتابة")
+                val completed = ContentValues().apply {
+                    put(MediaStore.Downloads.IS_PENDING, 0)
+                }
+                resolver.update(uri, completed, null, null)
+                call.resolve(JSObject().put("saved", true).put("uri", uri.toString()))
+            } else {
+                val directory = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                    ?: context.filesDir
+                if (!directory.exists() && !directory.mkdirs()) {
+                    throw IllegalStateException("تعذر إنشاء مجلد التنزيلات")
+                }
+                val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                val outputFile = File(directory, safeName)
+                FileOutputStream(outputFile).use { output ->
+                    output.write(content.toByteArray(Charsets.UTF_8))
+                    output.flush()
+                }
+                call.resolve(JSObject().put("saved", true).put("uri", outputFile.absolutePath))
+            }
+        } catch (error: Exception) {
+            call.reject("تعذر حفظ ملف CSV: " + (error.message ?: error.javaClass.simpleName), error)
+        }
+    }
+
     @PluginMethod
     fun printHtml(call: PluginCall) {
         val html = call.getString("html")?.takeIf { it.isNotBlank() }
