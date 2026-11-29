@@ -33,6 +33,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
   const shiftMovements = usePosEntityRecords<any>('shiftMovements');
   const accounts = usePosEntityRecords<any>('accounts');
   const transactions = usePosEntityRecords<any>('transactions');
+  const journalEntries = usePosEntityRecords<any>('journalEntries');
   const attendance = usePosEntityRecords<any>('attendance');
 
   const branchMatches = (row: any) => branchFilter === 'all' || String(row.branchId ?? '') === branchFilter;
@@ -44,6 +45,12 @@ export default function OperationalReports({ startDate, endDate, currency, decim
   const filteredOrderIds = useMemo(() => new Set(filteredOrders.map((row) => String(row.id))), [filteredOrders]);
   const ordersById = useMemo(() => new Map(orders.map((row) => [String(row.id), row])), [orders]);
   const purchasesById = useMemo(() => new Map(purchases.map((row) => [String(row.id), row])), [purchases]);
+  const journalEntriesById = useMemo(() => new Map(journalEntries.map((row) => [String(row.id), row])), [journalEntries]);
+  const filteredTransactions = useMemo(() => transactions.filter((row) => {
+    if (branchFilter === 'all') return true;
+    const parent = journalEntriesById.get(String(row.journalEntryId ?? ''));
+    return !!parent && String(parent.branchId ?? '') === branchFilter;
+  }), [transactions, journalEntriesById, branchFilter]);
   const linkedRecordMatches = (row: any, parent: any, partyFilter: string, partyField: 'customerId' | 'supplierId') =>
     matchesOperationalLinkedRecord(row, parent, { branchFilter, partyFilter, partyField });
   const report = useMemo(() => buildOperationalReports({
@@ -72,9 +79,9 @@ export default function OperationalReports({ startDate, endDate, currency, decim
     inventoryBatches: inventoryBatches.filter(branchMatches),
     shifts: shifts.filter(branchMatches),
     shiftMovements: shiftMovements.filter(branchMatches),
-    accounts, transactions: transactions.filter(branchMatches), attendance: attendance.filter(branchMatches),
+    accounts, transactions: filteredTransactions, attendance: attendance.filter(branchMatches),
   }), [startDate, endDate, filteredOrders, filteredOrderIds, orders, returns, purchases, purchaseItems, purchaseReturns, purchaseReturnItems,
-    expenses, payrolls, employees, customers, suppliers, customerPayments, supplierPayments, inventoryMovements, inventoryBatches, shifts, shiftMovements, accounts, transactions, attendance, products, branchFilter, supplierFilter, customerFilter, ordersById, purchasesById]);
+    expenses, payrolls, employees, customers, suppliers, customerPayments, supplierPayments, inventoryMovements, inventoryBatches, shifts, shiftMovements, accounts, transactions, filteredTransactions, journalEntries, journalEntriesById, attendance, products, branchFilter, supplierFilter, customerFilter, ordersById, purchasesById]);
 
   const money = (value: number) => formatNumber(value, decimals) + ' ' + currency;
   const activeFilterSummary = [
