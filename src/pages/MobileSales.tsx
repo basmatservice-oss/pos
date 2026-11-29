@@ -554,7 +554,7 @@ const MobileSales: React.FC = () => {
       </div>
 
       {cart.length > 0 && (
-        <div className="fixed bottom-20 left-0 right-0 px-4 z-20">
+        <div className="absolute bottom-[calc(4.25rem+env(safe-area-inset-bottom))] left-0 right-0 z-20 px-4">
           <div className="max-w-md mx-auto bg-indigo-600 text-white p-4 rounded-2xl shadow-xl flex items-center justify-between">
             <div>
               <p className="text-[11px] opacity-80">{lang === 'en' ? 'Cart Total (Incl. VAT)' : 'الإجمالي شامل الضريبة'}</p>
@@ -806,8 +806,8 @@ const MobileSales: React.FC = () => {
   );
 
   return (
-    <div className="lineage-mobile-shell flex h-[100dvh] flex-col items-center overflow-hidden bg-slate-50" dir={lang === 'en' ? 'ltr' : 'rtl'}>
-      <div className="lineage-mobile-app flex flex-col h-full w-full max-w-md bg-white relative overflow-hidden border-x border-slate-200">
+    <div className="lineage-mobile-shell relative flex h-[100dvh] min-h-0 flex-col items-center overflow-hidden bg-slate-50" dir={lang === 'en' ? 'ltr' : 'rtl'}>
+      <div className="lineage-mobile-app relative flex h-full min-h-0 w-full max-w-md flex-col overflow-hidden border-x border-slate-200 bg-white">
         {/* Top Header */}
         <header className="lineage-mobile-header bg-white px-4 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
@@ -920,7 +920,7 @@ const MobileSales: React.FC = () => {
         </main>
 
         {/* Bottom Navigation */}
-        <nav className="lineage-mobile-nav bg-white border-t border-slate-200 px-6 py-3 flex items-center justify-between shrink-0 pb-6">
+        <nav className="lineage-mobile-nav flex shrink-0 items-center justify-between border-t border-slate-200 bg-white px-6 py-3">
           <button
             onClick={() => setActiveTab('inventory')}
             className={`flex flex-col items-center gap-1 ${activeTab === 'inventory' ? 'text-indigo-600' : 'text-slate-400'}`}
