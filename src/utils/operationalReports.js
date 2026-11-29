@@ -44,12 +44,13 @@ export function buildOperationalReports({
   const buyReturns = purchaseReturns.filter((row) => inRange(row.createdAt, start, end));
   const purchaseIds = new Set(buys.map((row) => String(row.id)));
   const purchaseReturnIds = new Set(buyReturns.map((row) => String(row.id)));
+  const purchaseById = new Map(purchases.map((row) => [String(row.id), row]));
   const purchaseReturnById = new Map(buyReturns.map((row) => [String(row.id), row]));
   const purchaseReturnRows = buyReturns.map((row) => ({
     id: row.id,
     returnNumber: row.returnNumber || row.id,
     originalPurchaseId: row.originalPurchaseId,
-    supplierName: row.supplierName || 'مورد غير محدد',
+    supplierName: row.supplierName || purchaseById.get(String(row.originalPurchaseId))?.supplierName || 'مورد غير محدد',
     date: row.createdAt,
     refundMethod: row.refundMethod,
     reason: row.reason || '',
@@ -63,7 +64,7 @@ export function buildOperationalReports({
         id: item.id,
         purchaseReturnId: item.purchaseReturnId,
         returnNumber: parent?.returnNumber || item.purchaseReturnId,
-        supplierName: parent?.supplierName || 'مورد غير محدد',
+        supplierName: parent?.supplierName || purchaseById.get(String(parent?.originalPurchaseId || ''))?.supplierName || 'مورد غير محدد',
         date: parent?.createdAt || item.createdAt || '',
         productName: item.productName || 'صنف غير معروف',
         quantity: amount(item.quantity),
