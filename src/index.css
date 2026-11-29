@@ -3569,7 +3569,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 }
 
 
-/* Full-height Android workspace pages own vertical scrolling without CSS :has(), for older WebViews. */
+/* Full-height Android workspace pages own vertical scrolling on older WebViews. */
 .android-app-content > .lineage-inventory-page,
 .android-app-content > .lineage-reports-page,
 .android-app-content > .lineage-purchases-page,
