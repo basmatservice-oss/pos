@@ -408,8 +408,18 @@ export default function OperationalReports({ startDate, endDate, currency, decim
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
           {showAndroidDetails ? (<div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الحضور والرواتب</h4><ReportExportActions business={business} title="الحضور والرواتب" compact /></div>) : (<h4 className="mb-3 font-bold text-slate-800">الحضور والرواتب</h4>)}
-          <div className="grid grid-cols-2 gap-2 text-sm"><div>سجلات الحضور: <strong>{report.attendance.records}</strong></div><div>ساعات العمل: <strong>{formatQty(report.attendance.hours, quantityDecimals)}</strong></div><div>حاضر: <strong>{report.attendance.present}</strong></div><div>غائب: <strong>{report.attendance.absent}</strong></div><div>متأخر: <strong>{report.attendance.late}</strong></div></div>
-          <div className="mt-3 space-y-1">{report.employeePayroll.map((row) => <div key={row.name} className="flex justify-between border-b py-1 text-sm"><span>{row.name}</span><strong>{money(row.total)}</strong></div>)}</div>
+          <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">مؤشر الحضور</th><th className="p-2">القيمة</th></tr></thead><tbody>
+            <tr className="border-t"><td className="p-2">سجلات الحضور</td><td className="p-2">{report.attendance.records}</td></tr>
+            <tr className="border-t"><td className="p-2">ساعات العمل</td><td className="p-2">{formatQty(report.attendance.hours, quantityDecimals)}</td></tr>
+            <tr className="border-t"><td className="p-2">حاضر</td><td className="p-2">{report.attendance.present}</td></tr>
+            <tr className="border-t"><td className="p-2">غائب</td><td className="p-2">{report.attendance.absent}</td></tr>
+            <tr className="border-t"><td className="p-2">متأخر</td><td className="p-2">{report.attendance.late}</td></tr>
+          </tbody></table></div>
+          <h5 className="mt-4 mb-2 text-sm font-bold">إجمالي الرواتب حسب الموظف</h5>
+          <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">الموظف</th><th className="p-2">إجمالي الرواتب</th></tr></thead><tbody>
+            {report.employeePayroll.map((row) => <tr key={row.name} className="border-t"><td className="p-2">{row.name}</td><td className="p-2 font-bold">{money(row.total)}</td></tr>)}
+            {!report.employeePayroll.length && empty(2)}
+          </tbody></table></div>
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
           {showAndroidDetails ? (<div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">حركة المخزون بالوحدة الأساسية</h4><ReportExportActions business={business} title="حركة المخزون بالوحدة الأساسية" compact /></div>) : (<h4 className="mb-3 font-bold text-slate-800">حركة المخزون بالوحدة الأساسية</h4>)}
