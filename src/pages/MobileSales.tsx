@@ -833,8 +833,8 @@ const MobileSales: React.FC = () => {
         {/* Main Content Area */}
         <main className="flex-1 overflow-hidden relative">
           {openSession && !hasAcknowledgedSession && (
-            <div className="absolute inset-0 z-[60] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-6">
-              <div className="bg-white w-full rounded-2xl border border-slate-200 p-6 shadow-2xl">
+            <div className="absolute inset-0 z-[60] overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-start justify-center p-4 sm:items-center">
+              <div className="lineage-mobile-overlay-panel my-auto w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
                 <div className="w-12 h-12 bg-amber-50 border border-amber-200 text-amber-600 rounded-xl flex items-center justify-center mx-auto mb-4">
                   <ClipboardList className="w-6 h-6" />
                 </div>
@@ -864,7 +864,7 @@ const MobileSales: React.FC = () => {
           )}
 
           {isStocktakingModalOpen && scannedProduct && (
-            <div className="absolute inset-0 z-[70] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-6">
+            <div className="absolute inset-0 z-[70] overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-start justify-center p-4 sm:items-center">
               <div className="bg-white w-full rounded-2xl border border-slate-200 p-6 shadow-2xl">
                 <div className="flex items-center gap-3 mb-5">
                   <div className="w-12 h-12 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center overflow-hidden">
@@ -1116,7 +1116,7 @@ const MobileSales: React.FC = () => {
         {/* Receipt Print Modal */}
         {completedOrder && (
           <div className="absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full overflow-hidden flex flex-col max-h-[90dvh]">
               <div className="flex justify-between items-center p-3.5 border-b border-slate-200 bg-slate-50">
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <ReceiptIcon className="w-4 h-4 text-indigo-600" />
