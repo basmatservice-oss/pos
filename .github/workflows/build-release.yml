@@ -143,7 +143,7 @@ jobs:
         run: |
           mkdir -p artifacts
           cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/SmartPOS-Android-Modern-8-16.apk
-          sha256sum artifacts/SmartPOS-Android-Modern-12-16.apk
+          sha256sum artifacts/SmartPOS-Android-Modern-8-16.apk
 
       - name: Upload Android APKs
         uses: actions/upload-artifact@v4
