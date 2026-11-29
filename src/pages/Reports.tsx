@@ -553,7 +553,7 @@ export default function Reports() {
         </div>
 
         {activeMainTab !== 'financial' && (
-          <ReportExportActions title={activeMainTab === 'overview'
+          <ReportExportActions business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} title={activeMainTab === 'overview'
             ? 'نظرة عامة للمبيعات'
             : activeMainTab === 'products'
             ? 'تقارير الأصناف والأرباح'
@@ -1041,7 +1041,7 @@ export default function Reports() {
       )}
 
       {activeMainTab === 'operations' && (
-        <OperationalReports startDate={stats.startDate} endDate={stats.endDate} currency={storeSettings.currency} decimals={decimals} quantityDecimals={qtyDecimals} />
+        <OperationalReports startDate={stats.startDate} endDate={stats.endDate} currency={storeSettings.currency} decimals={decimals} quantityDecimals={qtyDecimals} business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} />
       )}
 
       {activeMainTab === 'financial' && (
