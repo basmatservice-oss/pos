@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+test('Android guide is a local offline resource with the main operating topics', () => {
+  const guide = read('../src/pages/Guide.tsx');
+  assert.match(guide, /يعمل دون إنترنت/);
+  assert.doesNotMatch(guide, /fetch\s*\(|axios\.|apiService/);
+  for (const topic of [
+    'exchange-pricing',
+    'service-items',
+    'cash-expenses',
+    'employees',
+    'branches-permissions',
+    'sync-backup',
+  ]) assert.match(guide, new RegExp(`id: '${topic}'`));
+  assert.match(guide, /lineage-guide-page flex min-h-full/);
+  assert.doesNotMatch(guide, /lineage-guide-page[^\n]*overflow-y-auto/);
+});
+
+test('Android POS uses a product-first cart summary and an accessible expandable sheet', () => {
+  const pos = read('../src/pages/POS.tsx');
+  const css = read('../src/index.css');
+  assert.match(pos, /lineage-pos-cart-summary/);
+  assert.match(pos, /aria-expanded=\{isCartOpen\}/);
+  assert.match(pos, /lineage-pos-cart-sheet-handle/);
+  assert.match(pos, /setIsCartExpanded\(true\)/);
+  assert.match(css, /\.android-app-shell \.lineage-pos-cart-summary/);
+  assert.match(css, /@media \(max-width: 767px\) and \(orientation: portrait\)/);
+  assert.match(css, /@media \(min-width: 768px\) and \(max-width: 1023px\)/);
+  assert.match(css, /\.android-app-shell \.lineage-pos-page > \.lineage-pos-cart-panel/);
+});
+
+test('Android reports expose PDF and CSV exports through the native document bridge', () => {
+  const actions = read('../src/components/ReportExportActions.tsx');
+  const utility = read('../src/utils/reportExport.ts');
+  const native = read('../src/native/posDocumentPrint.ts');
+  const plugin = read('../native/android/PosDocumentPrintPlugin.kt');
+  assert.match(actions, /> PDF</);
+  assert.match(actions, /> CSV</);
+  assert.match(utility, /saveCsvContent/);
+  assert.match(utility, /exportReportSectionCsv/);
+  assert.match(utility, /exportReportSectionPdf/);
+  assert.match(utility, /document\.styleSheets/);
+  assert.match(utility, /landscape: wideReport/);
+  assert.match(native, /saveCsv/);
+  assert.match(native, /printHtml/);
+  assert.match(plugin, /MediaStore\.Files\.getContentUri/);
+  assert.match(plugin, /PrintAttributes\.MediaSize\.ISO_A4\.asLandscape/);
+});
+
+test('operational and financial Android reports include sales and purchase return details', () => {
+  const operational = read('../src/components/OperationalReports.tsx');
+  const financial = read('../src/components/FinancialReport.tsx');
+  const sales = read('../src/pages/Reports.tsx');
+  assert.match(operational, /مرتجعات المبيعات/);
+  assert.match(operational, /مرتجعات المشتريات/);
+  assert.match(operational, /report\.salesReturns\.items/);
+  assert.match(operational, /report\.purchaseReturns\.items/);
+  assert.match(operational, /ReportExportActions/);
+  assert.match(financial, /ReportExportActions/);
+  assert.match(sales, /ReportExportActions/);
+});
