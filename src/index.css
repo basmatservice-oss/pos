@@ -3028,3 +3028,6 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 @media (max-width: 380px) {
   .android-app-shell .lineage-app-topbar .bg-amber-50 span:last-child { display: none; }
 }
+
+/* Keep the floating cart summary above the app navigation and Android gesture inset. */
+.lineage-mobile-cart-summary { bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
