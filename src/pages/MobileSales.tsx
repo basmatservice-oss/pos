@@ -554,7 +554,7 @@ const MobileSales: React.FC = () => {
       </div>
 
       {cart.length > 0 && (
-        <div className="absolute bottom-[calc(4.25rem+env(safe-area-inset-bottom))] left-0 right-0 z-20 px-4">
+        <div className="lineage-mobile-cart-summary absolute left-0 right-0 z-20 px-4">
           <div className="max-w-md mx-auto bg-indigo-600 text-white p-4 rounded-2xl shadow-xl flex items-center justify-between">
             <div>
               <p className="text-[11px] opacity-80">{lang === 'en' ? 'Cart Total (Incl. VAT)' : 'الإجمالي شامل الضريبة'}</p>
