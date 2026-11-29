@@ -591,7 +591,7 @@ export default function Reports() {
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-indigo-600 hover:bg-indigo-50 transition-colors whitespace-nowrap"
             >
               <Download className="w-4 h-4" />
-              <span>CSV تفاصيل المبيعات</span>
+              <span>تصدير CSV</span>
             </button>
           </div>
         )}
