@@ -48,7 +48,7 @@ class PosDocumentPrintPlugin : Plugin() {
                     output.flush()
                 } ?: throw IllegalStateException("تعذر فتح ملف CSV للكتابة")
                 val completed = ContentValues().apply {
-                    put(MediaStore.Downloads.IS_PENDING, 0)
+                    put(MediaStore.MediaColumns.IS_PENDING, 0)
                 }
                 resolver.update(uri, completed, null, null)
                 call.resolve(JSObject().put("saved", true).put("uri", uri.toString()))
