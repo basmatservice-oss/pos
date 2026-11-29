@@ -112,11 +112,11 @@ const buildPrintDocument = (title: string, element: HTMLElement, business?: Repo
   // rules to make the exported document self-contained.
   const linkedStyles = Array.from(document.styleSheets).map((sheet) => {
     try {
-      return Array.from(sheet.cssRules).map((rule) => rule.cssText).join('\\n');
+      return Array.from(sheet.cssRules).map((rule) => rule.cssText).join('\n');
     } catch {
       return '';
     }
-  }).filter(Boolean).map((css) => `<style>${css.replace(/<\\/style/gi, '<\\\\/style')}</style>`).join('');
+  }).filter(Boolean).map((css) => `<style>${css}</style>`).join('');
   const inlineStyles = Array.from(document.querySelectorAll('style')).map((style) => style.outerHTML).join('');
   const stylesheets = linkedStyles + inlineStyles;
   const period = escapeHtml(reportMetadata(element, 'data-report-period'));
