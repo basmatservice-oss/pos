@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import {
   Search, ShoppingBag, RotateCcw, Package, ClipboardCheck, ShoppingCart,
   Users, Truck, UserCircle, UserCheck, DollarSign, Tag, Building2,
@@ -48,7 +49,7 @@ const groups = [
     items: [
       { to: '/', label: 'لوحة التحكم', detail: 'مؤشرات الأداء والملخص اليومي', icon: LayoutDashboard, permission: 'view_dashboard' },
       { to: '/reports', label: 'التقارير', detail: 'تقارير المبيعات والأرباح', icon: FileText, permission: 'view_reports' },
-      { to: '/guide', label: 'دليل الاستخدام', detail: 'شرح وظائف النظام دون اتصال بالإنترنت', icon: BookOpen, permission: null },
+      { to: '/guide', label: 'دليل الاستخدام', detail: 'شرح وظائف النظام دون اتصال بالإنترنت', icon: BookOpen, permission: null, androidOnly: true },
       { to: '/sync-status', label: 'حالة المزامنة', detail: 'متابعة الاتصال والمزامنة', icon: RefreshCw, permission: 'manage_settings' },
       { to: '/settings', label: 'الإعدادات', detail: 'تهيئة المنشأة والنظام', icon: Settings, permission: 'manage_settings' },
     ],
@@ -57,14 +58,16 @@ const groups = [
 
 export default function Apps() {
   const { user } = useAuth();
+  const isAndroidApp = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
   const [query, setQuery] = useState('');
   const visibleGroups = useMemo(() => groups.map(group => ({
     ...group,
     items: group.items.filter(item =>
+      (!item.androidOnly || isAndroidApp) &&
       (item.permission === null || user?.role === 'admin' || user?.permissions?.includes(item.permission)) &&
       (!query.trim() || `${item.label} ${item.detail}`.toLowerCase().includes(query.trim().toLowerCase()))
     ),
-  })).filter(group => group.items.length > 0), [user, query]);
+  })).filter(group => group.items.length > 0), [user, query, isAndroidApp]);
   const count = visibleGroups.reduce((sum, group) => sum + group.items.length, 0);
   const canUsePos = user?.role === 'admin' || user?.permissions?.includes('view_pos');
 
