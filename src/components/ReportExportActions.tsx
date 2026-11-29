@@ -21,7 +21,7 @@ export default function ReportExportActions({ title, compact = false, business }
     }
     try {
       await exportReportSectionCsv(title, scope, business);
-      toast.success('تم حفظ ملف CSV في التنزيلات');
+      toast.success('تم تصدير التقرير إلى CSV');
     } catch (error) {
       console.error('CSV report export failed:', error);
       toast.error('تعذر تصدير التقرير إلى CSV');
