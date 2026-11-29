@@ -3326,3 +3326,22 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     display: none !important;
   }
 }
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .lineage-pos-cart-summary.is-hidden { display: none !important; }
+  body.theme-lineageos24 .lineage-pos-page > .lineage-pos-cart-panel {
+    display: none !important;
+    position: fixed;
+    inset-inline: .5rem;
+    bottom: calc(4.25rem + env(safe-area-inset-bottom) + .35rem);
+    width: auto;
+    height: min(68dvh, 42rem);
+    max-height: calc(100dvh - 5.25rem - env(safe-area-inset-bottom));
+    min-height: 0;
+    flex: none;
+    border-radius: 1.35rem;
+    box-shadow: 0 18px 55px rgb(15 23 42 / 24%);
+  }
+  body.theme-lineageos24 .lineage-pos-page > .lineage-pos-cart-panel.is-open { display: flex !important; }
+  body.theme-lineageos24 .lineage-pos-page > .lineage-pos-cart-panel.is-expanded { height: min(84dvh, 52rem); }
+}
