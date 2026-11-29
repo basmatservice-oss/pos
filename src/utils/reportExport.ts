@@ -130,7 +130,7 @@ const buildPrintDocument = (title: string, element: HTMLElement, business?: Repo
   // The Android print WebView is separate from Capacitor's main WebView, so it
   // cannot resolve the app's https://localhost asset URLs. Inline accessible CSS
   // rules to make the exported document self-contained.
-  const linkedStyles = Array.from(document.styleSheets).map((sheet) => {
+  const linkedStyles = Array.from(document.styleSheets).filter((sheet) => Boolean(sheet.href)).map((sheet) => {
     try {
       return Array.from(sheet.cssRules).map((rule) => rule.cssText).join('\n');
     } catch {
