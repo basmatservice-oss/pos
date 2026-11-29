@@ -668,7 +668,7 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase, showAnd
                       {balanceSheetData.equity.map((row: any) => <tr key={row.code}><td className="px-4 py-2.5 font-mono text-slate-500">{row.code}</td><td className="px-4 py-2.5 font-bold text-slate-800">{row.name}</td><td className="px-4 py-2.5 font-bold tabular-nums">{formatNumber(row.balance, decimals)}</td></tr>)}
                       <tr className="bg-slate-50"><td colSpan={2} className="px-4 py-3 font-bold text-indigo-700">صافي الدخل التراكمي للفترة الجارية</td><td className="px-4 py-3 font-black text-indigo-700">{formatNumber(balanceSheetData.netIncome, decimals)}</td></tr>
                     </tbody>
-                    <tfoot className="bg-slate-50 font-black"><tr><td colSpan={2} className="px-4 py-3">إجمالي الخصوم وحقوق الملكية</td><td className="px-4 py-3">{formatNumber(balanceSheetData.totalLiabilitiesAndEquity ?? (balanceSheetData.totalLiabilities + balanceSheetData.totalEquity + balanceSheetData.netIncome), decimals)}</td></tr></tfoot>
+                    <tfoot className="bg-slate-50 font-black"><tr><td colSpan={2} className="px-4 py-3">إجمالي الخصوم وحقوق الملكية</td><td className="px-4 py-3">{formatNumber(Number(balanceSheetData.totalLiabilitiesAndEquity ?? (Number(balanceSheetData.totalLiabilities || 0) + Number(balanceSheetData.totalEquity || 0) + Number(balanceSheetData.netIncome || 0))), decimals)}</td></tr></tfoot>
                   </table>
                 </div>
                 ) : (
