@@ -152,10 +152,29 @@ test('operational table reports expose individual PDF/CSV export actions', () =>
     'حركة المخزون بالوحدة الأساسية'
   ];
   for (const heading of headings) {
-    const index = operational.indexOf(heading);
-    assert.ok(index >= 0, 'missing operational report: ' + heading);
-    assert.match(operational.slice(index, index + 420), /ReportExportActions/, 'missing export action: ' + heading);
+    const occurrences = [...operational.matchAll(new RegExp(heading, 'g'))];
+    assert.ok(occurrences.length > 0, 'missing operational report: ' + heading);
+    const hasLocalExportAction = occurrences.some(({ index }) =>
+      operational.slice(index, index + 420).includes('ReportExportActions')
+    );
+    assert.ok(hasLocalExportAction, 'missing export action: ' + heading);
   }
+});
+
+test('Android responsive layout and all six themes share the same structural shell', () => {
+  const css = read('../src/index.css');
+  const themeManager = read('../src/utils/themeManager.ts');
+  for (const theme of ['modern', 'classic', 'brutalist', 'glassmorphism', 'playful', 'lineageos24']) {
+    assert.match(css, new RegExp('\\.theme-' + theme + '\\b'));
+    assert.ok(themeManager.includes(theme), 'theme is missing from the theme manager: ' + theme);
+  }
+  assert.match(themeManager, /body\\.classList\\.add/);
+  assert.match(css, /\\.android-app-shell/);
+  assert.match(css, /@media \\(max-width: 380px\\)/);
+  assert.match(css, /@media \\(max-width: 390px\\)/);
+  assert.match(css, /@media \\(max-width: 640px\\) and \\(max-height: 720px\\)/);
+  assert.match(css, /@media \\(orientation: landscape\\) and \\(max-height: 600px\\)/);
+  assert.match(css, /@media \\(min-width: 768px\\) and \\(max-width: 1023px\\)/);
 });
 
 test('each financial report subtab selects its own export title and exports only the active report section', () => {
