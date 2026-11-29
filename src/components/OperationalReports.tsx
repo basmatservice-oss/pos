@@ -252,6 +252,27 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           </tbody></table></div>
           <p className="mt-3 text-xs text-slate-500">تحصيلات حسابات العملاء: {money(report.customerCollections)} · مدفوعات الموردين: {money(report.supplierPayments)}</p>
         </div>
+        {showAndroidDetails && (
+          <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h4 className="font-bold text-slate-800">مرتجعات المبيعات</h4>
+              <ReportExportActions business={business} title="مرتجعات المبيعات" compact />
+            </div>
+            <div className="mb-3 overflow-x-auto">
+              <table className={table}>
+                <thead className="bg-slate-50 text-xs"><tr><th className="p-2">التاريخ</th><th className="p-2">رقم المرتجع</th><th className="p-2">الفاتورة الأصلية</th><th className="p-2">العميل</th><th className="p-2">طريقة الاسترداد</th><th className="p-2">السبب</th><th className="p-2">قيمة الاسترداد</th><th className="p-2">الضريبة</th><th className="p-2">التكلفة المعكوسة</th></tr></thead>
+                <tbody>{report.salesReturns.rows.map((row) => <tr key={row.id} className="border-t"><td className="p-2">{String(row.date).slice(0, 16)}</td><td className="p-2">{row.returnNumber}</td><td className="p-2">{row.receiptNumber}</td><td className="p-2">{row.customerName}</td><td className="p-2">{row.refundMethod === 'cash' ? 'نقدي' : row.refundMethod === 'card' ? 'بطاقة' : 'تسوية رصيد'}</td><td className="p-2">{row.reason || '—'}</td><td className="p-2 font-bold">{money(row.totalRefund)}</td><td className="p-2">{money(row.taxAmount)}</td><td className="p-2">{money(row.totalCostReversed)}</td></tr>)}{!report.salesReturns.rows.length && empty(9)}</tbody>
+              </table>
+            </div>
+            <h5 className="mb-2 text-sm font-bold">تفاصيل الأصناف المرتجعة</h5>
+            <div className="overflow-x-auto">
+              <table className={table}>
+                <thead className="bg-slate-50 text-xs"><tr><th className="p-2">التاريخ</th><th className="p-2">رقم المرتجع</th><th className="p-2">العميل</th><th className="p-2">الصنف</th><th className="p-2">الكمية</th><th className="p-2">حالة الصنف</th><th className="p-2">سعر البيع</th><th className="p-2">التكلفة</th><th className="p-2">الضريبة</th><th className="p-2">الإجمالي</th></tr></thead>
+                <tbody>{report.salesReturns.items.map((row, index) => <tr key={row.id ?? index} className="border-t"><td className="p-2">{String(row.date).slice(0, 16)}</td><td className="p-2">{row.returnNumber}</td><td className="p-2">{row.customerName}</td><td className="p-2">{row.productName}</td><td className="p-2">{formatQty(row.quantity, quantityDecimals)}</td><td className="p-2">{row.condition === 'resalable' ? 'صالح للبيع' : row.condition === 'damaged' ? 'تالف' : 'غير محدد'}</td><td className="p-2">{money(row.unitPrice)}</td><td className="p-2">{money(row.costPrice)}</td><td className="p-2">{money(row.taxAmount)}</td><td className="p-2">{money(row.total)}</td></tr>)}{!report.salesReturns.items.length && empty(10)}</tbody>
+              </table>
+            </div>
+          </div>
+        )}
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
           {showAndroidDetails ? (<div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">المصروفات حسب التصنيف</h4><ReportExportActions business={business} title="المصروفات حسب التصنيف" compact /></div>) : (<h4 className="mb-3 font-bold text-slate-800">المصروفات حسب التصنيف</h4>)}
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">التصنيف</th><th className="p-2">القيمة</th></tr></thead><tbody>
