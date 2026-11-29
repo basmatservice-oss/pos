@@ -97,9 +97,12 @@ const buildPrintDocument = (title: string, element: HTMLElement, business?: Repo
   const filters = escapeHtml(element.getAttribute('data-report-filters') || '');
   const businessDetails = [business?.name, business?.address, business?.phone, business?.taxNumber ? 'الرقم الضريبي: ' + business.taxNumber : ''].filter(Boolean).map((value) => escapeHtml(String(value))).join(' | ');
   const safeTitle = escapeHtml(title);
+  const wideReport = Array.from(element.querySelectorAll('table')).some((table) => table.querySelectorAll('thead th').length >= 8);
+  const pageSize = wideReport ? 'A4 landscape' : 'A4';
+  const tableFontSize = wideReport ? '7.5pt' : '9pt';
   const exportStyles = `
     <style>
-      @page { size: A4; margin: 12mm; }
+      @page { size: ${pageSize}; margin: 10mm; }
       html, body { direction: rtl; text-align: right; background: #fff !important; color: #111827 !important; font-family: Tahoma, Arial, sans-serif; font-size: 10pt; }
       body { margin: 0; padding: 0; }
       .report-print-heading { margin: 0 0 12px; padding: 0 0 10px; border-bottom: 2px solid #334155; }
