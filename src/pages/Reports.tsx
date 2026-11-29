@@ -552,13 +552,13 @@ export default function Reports() {
           </div>
         </div>
 
-        <ReportExportActions title={activeMainTab === 'overview'
-          ? 'نظرة عامة للمبيعات'
-          : activeMainTab === 'products'
-          ? 'تقارير الأصناف والأرباح'
-          : activeMainTab === 'operations'
-          ? 'التقارير التشغيلية'
-          : 'التقارير المالية المتقدمة'} />
+        {activeMainTab !== 'financial' && (
+          <ReportExportActions title={activeMainTab === 'overview'
+            ? 'نظرة عامة للمبيعات'
+            : activeMainTab === 'products'
+            ? 'تقارير الأصناف والأرباح'
+            : 'التقارير التشغيلية'} />
+        )}
 
         {activeMainTab === 'overview' && (
           <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-xl border border-slate-200">
