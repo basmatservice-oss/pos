@@ -18,6 +18,7 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
   const rows: CellValue[][] = [
     [title],
     ['تاريخ التصدير', new Date().toLocaleString()],
+    ['الفترة', element.getAttribute('data-report-period') || 'غير محددة'],
     []
   ];
   const tables = Array.from(element.querySelectorAll('table'));
@@ -74,6 +75,7 @@ const buildPrintDocument = (title: string, element: HTMLElement): string => {
     .map((href) => `<link rel="stylesheet" href="${href.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`)
     .join('');
   const inlineStyles = Array.from(document.querySelectorAll('style')).map((style) => style.outerHTML).join('');
+  const period = element.getAttribute('data-report-period') || '';
   const exportStyles = `
     <style>
       @page { size: A4; margin: 12mm; }
@@ -94,7 +96,7 @@ const buildPrintDocument = (title: string, element: HTMLElement): string => {
       .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: none !important; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     </style>`;
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>${stylesheets}${inlineStyles}${exportStyles}</head><body><header class="report-print-heading"><h1>${title}</h1><p>تاريخ التصدير: ${new Date().toLocaleString()}</p></header><main>${clone.innerHTML}</main></body></html>`;
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>${stylesheets}${inlineStyles}${exportStyles}</head><body><header class="report-print-heading"><h1>${title}</h1><p>تاريخ التصدير: ${new Date().toLocaleString()}${period ? ` | الفترة: ${period}` : ''}</p></header><main>${clone.innerHTML}</main></body></html>`;
 };
 
 export async function exportReportSectionPdf(title: string, element: HTMLElement): Promise<void> {
