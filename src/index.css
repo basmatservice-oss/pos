@@ -3476,3 +3476,54 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 .android-app-shell .lineage-pos-cart-summary button > span:last-child {
   color: var(--primary-color, #4f46e5) !important;
 }
+
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .android-app-shell .lineage-pos-page {
+    display: flex !important;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .android-app-shell .lineage-pos-page > .lineage-pos-products {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .android-app-shell .lineage-pos-page > .lineage-pos-cart-panel {
+    display: flex !important;
+    position: relative;
+    inset: auto;
+    flex: 0 0 min(38vw, 24rem);
+    width: min(38vw, 24rem);
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 0;
+    border-top: 0;
+    border-inline-start: 1px solid var(--app-border, #d1d5db);
+    box-shadow: none;
+  }
+  .android-app-shell .lineage-pos-cart-summary,
+  .android-app-shell .lineage-pos-cart-backdrop,
+  .android-app-shell .lineage-pos-cart-sheet-handle,
+  .android-app-shell .lineage-pos-cart-close {
+    display: none !important;
+  }
+  body.theme-lineageos24 .android-app-shell .lineage-pos-page > .lineage-pos-cart-panel {
+    display: flex !important;
+    position: relative;
+    inset: auto;
+    flex: 0 0 min(38vw, 24rem);
+    width: min(38vw, 24rem);
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    border-radius: 0;
+  }
+}
