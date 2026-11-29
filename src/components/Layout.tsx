@@ -275,7 +275,8 @@ export default function Layout() {
   });
 
   const isMobileSalesPage = location.pathname === '/mobile-sales';
-  const isStandaloneAndroid = isNativeAndroid() && deviceRole !== 'client';
+  const isAndroidApp = isNativeAndroid();
+  const isStandaloneAndroid = isAndroidApp && deviceRole !== 'client';
   const bottomNavItems = filteredNavItems.filter((item) => ['/', '/pos', '/apps', '/inventory', '/settings'].includes(item.to));
   const activeNavItem = filteredNavItems.find((item) => item.to === location.pathname) || filteredNavItems.find((item) => item.to === '/');
   const isLineageTheme = themeName === 'lineageos24';
@@ -291,8 +292,8 @@ export default function Layout() {
   }
 
   return (
-    <div className={isStandaloneAndroid
-      ? "lineage-workspace-shell android-standalone-shell flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--app-bg)] text-[var(--text-main)] font-sans"
+    <div className={isAndroidApp
+      ? "lineage-workspace-shell android-app-shell flex h-[100dvh] w-full min-h-0 flex-col overflow-hidden bg-[var(--app-bg)] text-[var(--text-main)] font-sans"
       : "lineage-workspace-shell flex h-screen min-h-0 bg-[var(--app-bg)] text-[var(--text-main)] font-sans"} dir="rtl">
       {!isStandaloneAndroid && <aside className={`lineage-app-sidebar ${isLineageTheme ? "lineage-app-sidebar--expanded" : "w-24 items-center py-6"} bg-sidebar border-l border-gray-200 flex flex-col shadow-sm z-10 overflow-y-auto hide-scrollbar`}>
         <div className={`lineage-brand-mark shrink-0 bg-indigo-600 text-white rounded-xl flex items-center justify-center font-bold text-xl shadow-md overflow-hidden ${isLineageTheme ? "mb-4" : "w-12 h-12 mb-8"}`}>
@@ -347,9 +348,9 @@ export default function Layout() {
       </aside>}
 
       {/* Main Content */}
-      <main className={`lineage-app-main ${isStandaloneAndroid ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "flex-1 flex flex-col overflow-hidden"}`}>
+      <main className={`lineage-app-main ${isAndroidApp ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "flex-1 flex flex-col overflow-hidden"}`}>
         {/* Top Header */}
-        {isStandaloneAndroid ? (
+        {isAndroidApp ? (
           <header className="lineage-app-topbar flex h-[4.25rem] shrink-0 items-center justify-between border-b border-slate-200 bg-header px-4 shadow-sm">
             <div className="flex min-w-0 items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-indigo-600 text-sm font-black text-white shadow-sm">
@@ -361,9 +362,10 @@ export default function Layout() {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              {deviceRole === 'client' && <SyncIndicator />}
               <button onClick={() => navigate('/apps')} aria-label="التطبيقات" className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700"><LayoutGrid className="h-4 w-4" /></button>
               <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1.5 text-[10px] font-bold text-emerald-700">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> مستقل
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> {isStandaloneAndroid ? 'مستقل' : 'عميل'}
               </span>
               <button onClick={handleLogout} aria-label="تسجيل الخروج" className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
                 <LogOut className="h-4 w-4" />
@@ -423,10 +425,10 @@ export default function Layout() {
         )}
 
         {/* Page Content */}
-        <div className={`lineage-app-content ${isStandaloneAndroid ? "android-standalone-content min-h-0 flex-1 overflow-x-hidden overflow-y-auto relative" : "flex-1 overflow-hidden relative"}`}>
+        <div className={`lineage-app-content ${isAndroidApp ? "android-app-content min-h-0 flex-1 overflow-x-hidden overflow-y-auto relative" : "flex-1 overflow-hidden relative"}`}>
           <Outlet />
         </div>
-        {isStandaloneAndroid && (
+        {isAndroidApp && (
           <nav className="android-bottom-nav grid shrink-0 grid-cols-5 border-t border-slate-200 bg-white/95 px-1 pt-2 shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur">
             {bottomNavItems.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) =>
