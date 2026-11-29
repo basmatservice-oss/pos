@@ -7,6 +7,16 @@ export type ReportBusinessInfo = { name?: string; address?: string; phone?: stri
 const cleanFileName = (value: string): string =>
   value.trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '_').slice(0, 90) || 'report';
 
+const escapeHtml = (value: string): string =>
+  value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character] || character);
+
+
 const reportMetadata = (element: HTMLElement, attribute: string): string => {
   const ownValue = element.getAttribute(attribute);
   if (ownValue) return ownValue;
@@ -84,7 +94,7 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
     }
   } else {
     const clone = element.cloneNode(true) as HTMLElement;
-    clone.querySelectorAll('.report-export-actions,input,select,textarea,[data-no-print]').forEach((node) => node.remove());
+    clone.querySelectorAll('.report-export-actions,button,input,select,textarea,[data-no-print]').forEach((node) => node.remove());
     const lines = (clone.innerText || clone.textContent || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
     rows.push(['البيان']);
     lines.forEach((line) => rows.push([line]));
