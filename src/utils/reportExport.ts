@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { posDocumentPrint } from '../native/posDocumentPrint';
 
 type CellValue = string | number | boolean | null | undefined;
+export type ReportBusinessInfo = { name?: string; address?: string; phone?: string; taxNumber?: string };
 
 const cleanFileName = (value: string): string =>
   value.trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '_').slice(0, 90) || 'report';
@@ -14,9 +15,13 @@ const csvCell = (value: CellValue): string => {
 const cellText = (cell: Element): string =>
   (cell as HTMLElement).innerText?.replace(/\s+/g, ' ').trim() || cell.textContent?.replace(/\s+/g, ' ').trim() || '';
 
-export async function exportReportSectionCsv(title: string, element: HTMLElement): Promise<void> {
+export async function exportReportSectionCsv(title: string, element: HTMLElement, business?: ReportBusinessInfo): Promise<void> {
   const rows: CellValue[][] = [
     [title],
+    ['المنشأة', business?.name || ''],
+    ['العنوان', business?.address || ''],
+    ['الهاتف', business?.phone || ''],
+    ['الرقم الضريبي', business?.taxNumber || ''],
     ['تاريخ التصدير', new Date().toLocaleString()],
     ['الفترة', element.getAttribute('data-report-period') || 'غير محددة'],
     ['الفلاتر', element.getAttribute('data-report-filters') || ''],
@@ -74,7 +79,7 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
   window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-const buildPrintDocument = (title: string, element: HTMLElement): string => {
+const buildPrintDocument = (title: string, element: HTMLElement, business?: ReportBusinessInfo): string => {
   const clone = element.cloneNode(true) as HTMLElement;
   clone.querySelectorAll('.report-export-actions,button,input,select,textarea,[data-no-print]').forEach((node) => node.remove());
   const stylesheets = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'))
@@ -85,6 +90,7 @@ const buildPrintDocument = (title: string, element: HTMLElement): string => {
   const inlineStyles = Array.from(document.querySelectorAll('style')).map((style) => style.outerHTML).join('');
   const period = element.getAttribute('data-report-period') || '';
   const filters = element.getAttribute('data-report-filters') || '';
+  const businessDetails = [business?.name, business?.address, business?.phone, business?.taxNumber ? 'الرقم الضريبي: ' + business.taxNumber : ''].filter(Boolean).join(' | ');
   const exportStyles = `
     <style>
       @page { size: A4; margin: 12mm; }
@@ -108,11 +114,11 @@ const buildPrintDocument = (title: string, element: HTMLElement): string => {
       .shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: none !important; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     </style>`;
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>${stylesheets}${inlineStyles}${exportStyles}</head><body><header class="report-print-heading"><h1>${title}</h1><p>تاريخ التصدير: ${new Date().toLocaleString()}${period ? ` | الفترة: ${period}` : ''}${filters ? ` | الفلاتر: ${filters}` : ''}</p></header><main>${clone.innerHTML}</main></body></html>`;
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>${stylesheets}${inlineStyles}${exportStyles}</head><body><header class="report-print-heading"><h1>${title}</h1>${businessDetails ? `<p>${businessDetails}</p>` : ''}<p>تاريخ التصدير: ${new Date().toLocaleString()}${period ? ` | الفترة: ${period}` : ''}${filters ? ` | الفلاتر: ${filters}` : ''}</p></header><main>${clone.innerHTML}</main></body></html>`;
 };
 
-export async function exportReportSectionPdf(title: string, element: HTMLElement): Promise<void> {
-  const html = buildPrintDocument(title, element);
+export async function exportReportSectionPdf(title: string, element: HTMLElement, business?: ReportBusinessInfo): Promise<void> {
+  const html = buildPrintDocument(title, element, business);
   if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
     await posDocumentPrint.printHtml({ title: cleanFileName(title), html });
     return;
