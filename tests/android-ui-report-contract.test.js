@@ -94,3 +94,11 @@ test('Android POS keeps portrait cart as a sheet and landscape cart beside produ
   assert.match(css, /bottom: calc\(4\.25rem \+ env\(safe-area-inset-bottom\) \+ \.45rem\)/);
   assert.match(css, /@media \(orientation: landscape\) and \(max-height: 600px\)/);
 });
+
+
+test('Android APK manifest leaves the activity free to rotate between portrait and landscape', () => {
+  const workflow = read('../.github/workflows/build-release.yml');
+  assert.match(workflow, /android:screenOrientation="unspecified"/);
+  assert.match(workflow, /mainActivityPattern/);
+  assert.doesNotMatch(workflow, /android:screenOrientation="portrait"/);
+});
