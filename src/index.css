@@ -3107,15 +3107,15 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 .lineage-pos-cart-close {
   display: none;
 }
-.lineage-pos-cart-panel {
+.android-app-shell .lineage-pos-cart-panel {
   min-width: 0;
   min-height: 0;
 }
-.lineage-pos-cart-footer {
+.android-app-shell .lineage-pos-cart-footer {
   min-width: 0;
 }
 @media (max-width: 767px) and (orientation: portrait) {
-  .lineage-pos-page {
+  .android-app-shell .lineage-pos-page {
     display: flex !important;
     flex-direction: column;
     width: 100%;
@@ -3123,7 +3123,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     min-height: 0;
     overflow: hidden;
   }
-  .lineage-pos-page > .lineage-pos-products {
+  .android-app-shell .lineage-pos-page > .lineage-pos-products {
     flex: 1 1 0;
     width: 100%;
     height: auto;
@@ -3131,11 +3131,11 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     overflow: hidden;
     padding: .55rem .65rem .75rem;
   }
-  .lineage-pos-page .lineage-pos-products > .min-h-0.flex-1 {
+  .android-app-shell .lineage-pos-page .lineage-pos-products > .min-h-0.flex-1 {
     min-height: 0;
     flex: 1 1 0;
   }
-  .lineage-pos-page > .lineage-pos-cart-panel {
+  .android-app-shell .lineage-pos-page > .lineage-pos-cart-panel {
     display: none !important;
     position: fixed;
     z-index: 82;
@@ -3151,13 +3151,13 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     border-radius: 1.35rem;
     box-shadow: 0 18px 55px rgb(15 23 42 / 24%);
   }
-  .lineage-pos-page > .lineage-pos-cart-panel.is-open {
+  .android-app-shell .lineage-pos-page > .lineage-pos-cart-panel.is-open {
     display: flex !important;
   }
-  .lineage-pos-page > .lineage-pos-cart-panel.is-expanded {
+  .android-app-shell .lineage-pos-page > .lineage-pos-cart-panel.is-expanded {
     height: min(84dvh, 52rem);
   }
-  .lineage-pos-cart-sheet-handle {
+  .android-app-shell .lineage-pos-cart-sheet-handle {
     display: flex;
     flex: 0 0 auto;
     width: 100%;
@@ -3168,14 +3168,14 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     background: inherit;
     touch-action: pan-y;
   }
-  .lineage-pos-cart-sheet-handle span {
+  .android-app-shell .lineage-pos-cart-sheet-handle span {
     display: block;
     width: 2.5rem;
     height: .25rem;
     border-radius: 999px;
     background: #94a3b8;
   }
-  .lineage-pos-cart-close {
+  .android-app-shell .lineage-pos-cart-close {
     display: inline-flex;
     width: 2.25rem;
     height: 2.25rem;
@@ -3186,7 +3186,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     background: var(--app-bg, #f8fafc);
     color: var(--text-main, #334155);
   }
-  .lineage-pos-cart-backdrop {
+  .android-app-shell .lineage-pos-cart-backdrop {
     display: block;
     position: fixed;
     z-index: 81;
@@ -3195,7 +3195,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     border: 0;
     background: rgb(15 23 42 / 42%);
   }
-  .lineage-pos-cart-summary {
+  .android-app-shell .lineage-pos-cart-summary {
     display: block;
     position: fixed;
     z-index: 80;
@@ -3203,36 +3203,36 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     bottom: calc(4.25rem + env(safe-area-inset-bottom) + .45rem);
     max-width: 100%;
   }
-  .lineage-pos-cart-summary button {
+  .android-app-shell .lineage-pos-cart-summary button {
     min-height: 3.7rem;
     border: 1px solid rgb(255 255 255 / 20%);
   }
-  .lineage-pos-cart-panel.is-open .lineage-pos-cart-footer {
+  .android-app-shell .lineage-pos-cart-panel.is-open .lineage-pos-cart-footer {
     max-height: 48%;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     padding: .75rem;
   }
-  .lineage-pos-cart-panel.is-open .lineage-pos-cart-footer .grid.grid-cols-4 {
+  .android-app-shell .lineage-pos-cart-panel.is-open .lineage-pos-cart-footer .grid.grid-cols-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 767px) and (orientation: landscape) and (min-width: 640px) {
-  .lineage-pos-page {
+  .android-app-shell .lineage-pos-page {
     display: flex !important;
     flex-direction: row;
     height: 100%;
     min-height: 0;
     overflow: hidden;
   }
-  .lineage-pos-page > .lineage-pos-products {
+  .android-app-shell .lineage-pos-page > .lineage-pos-products {
     flex: 1 1 0;
     min-width: 0;
     min-height: 0;
     height: 100%;
   }
-  .lineage-pos-page > .lineage-pos-cart-panel {
+  .android-app-shell .lineage-pos-page > .lineage-pos-cart-panel {
     display: flex !important;
     position: relative;
     inset: auto;
@@ -3247,21 +3247,21 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     border-inline-start: 1px solid var(--app-border, #d1d5db);
     box-shadow: none;
   }
-  .lineage-pos-cart-summary,
-  .lineage-pos-cart-backdrop,
-  .lineage-pos-cart-sheet-handle,
-  .lineage-pos-cart-close {
+  .android-app-shell .lineage-pos-cart-summary,
+  .android-app-shell .lineage-pos-cart-backdrop,
+  .android-app-shell .lineage-pos-cart-sheet-handle,
+  .android-app-shell .lineage-pos-cart-close {
     display: none !important;
   }
 }
 @media (max-width: 380px) and (orientation: portrait) {
-  .lineage-pos-page .lineage-pos-products > .min-h-0.flex-1 > .grid {
+  .android-app-shell .lineage-pos-page .lineage-pos-products > .min-h-0.flex-1 > .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .lineage-pos-page .lineage-pos-toolbar {
+  .android-app-shell .lineage-pos-page .lineage-pos-toolbar {
     padding-inline: .6rem;
   }
-  .lineage-pos-page .lineage-pos-toolbar .lineage-pos-shift-state {
+  .android-app-shell .lineage-pos-page .lineage-pos-toolbar .lineage-pos-shift-state {
     max-width: 8rem;
     white-space: normal;
     text-align: center;
@@ -3357,8 +3357,8 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
-  .lineage-pos-cart-summary.is-hidden { display: none !important; }
-  body.theme-lineageos24 .lineage-pos-page > .lineage-pos-cart-panel {
+  .android-app-shell .lineage-pos-cart-summary.is-hidden { display: none !important; }
+  body.theme-lineageos24 .android-app-shell .lineage-pos-page > .lineage-pos-cart-panel {
     display: none !important;
     position: fixed;
     inset-inline: .5rem;
@@ -3371,8 +3371,8 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     border-radius: 1.35rem;
     box-shadow: 0 18px 55px rgb(15 23 42 / 24%);
   }
-  body.theme-lineageos24 .lineage-pos-page > .lineage-pos-cart-panel.is-open { display: flex !important; }
-  body.theme-lineageos24 .lineage-pos-page > .lineage-pos-cart-panel.is-expanded { height: min(84dvh, 52rem); }
+  body.theme-lineageos24 .android-app-shell .lineage-pos-page > .lineage-pos-cart-panel.is-open { display: flex !important; }
+  body.theme-lineageos24 .android-app-shell .lineage-pos-page > .lineage-pos-cart-panel.is-expanded { height: min(84dvh, 52rem); }
 }
 
 
