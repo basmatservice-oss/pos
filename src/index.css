@@ -3114,7 +3114,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 .android-app-shell .lineage-pos-cart-footer {
   min-width: 0;
 }
-@media (max-width: 767px) and (orientation: portrait) {
+@media (max-width: 767px) and (orientation: portrait), (max-width: 519px) and (orientation: landscape) {
   .android-app-shell .lineage-pos-page {
     display: flex !important;
     flex-direction: column;
@@ -3218,7 +3218,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 767px) and (orientation: landscape) and (min-width: 640px) {
+@media (max-width: 767px) and (orientation: landscape) and (min-width: 520px) {
   .android-app-shell .lineage-pos-page {
     display: flex !important;
     flex-direction: row;
@@ -3356,7 +3356,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
   }
 }
 
-@media (max-width: 767px) and (orientation: portrait) {
+@media (max-width: 767px) and (orientation: portrait), (max-width: 519px) and (orientation: landscape) {
   .android-app-shell .lineage-pos-cart-summary.is-hidden { display: none !important; }
   body.theme-lineageos24 .android-app-shell .lineage-pos-page > .lineage-pos-cart-panel {
     display: none !important;
