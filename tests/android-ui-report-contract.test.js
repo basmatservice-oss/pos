@@ -102,6 +102,9 @@ test('Android APK manifest leaves the activity free to rotate between portrait a
   assert.match(workflow, /mainActivityPattern/);
   assert.match(workflow, /<activity\\b/);
   assert.doesNotMatch(workflow, /android:screenOrientation="portrait"/);
+  assert.match(workflow, /\['minSdkVersion', 26\]/);
+  assert.match(workflow, /\['targetSdkVersion', 36\]/);
+  assert.match(workflow, /SmartPOS-Android-Modern-8-16\.apk/);
 });
 
 
