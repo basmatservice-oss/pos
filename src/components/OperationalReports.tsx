@@ -270,6 +270,27 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           {showAndroidDetails ? (<div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الموردون والمشتريات</h4><ReportExportActions business={business} title="الموردون والمشتريات" compact /></div>) : (<h4 className="mb-3 font-bold text-slate-800">الموردون والمشتريات</h4>)}
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">المورد</th><th className="p-2">الفواتير</th><th className="p-2">صافي المشتريات</th><th className="p-2">المدفوع</th></tr></thead><tbody>{(showAndroidDetails ? report.suppliers : report.suppliers.slice(0, 30)).map((row) => <tr key={row.id || row.name} className="border-t"><td className="p-2">{row.name}</td><td className="p-2">{row.invoices}</td><td className="p-2">{money(row.netPurchases)}</td><td className="p-2">{money(row.paid)}</td></tr>)}{!report.suppliers.length && empty(4)}</tbody></table></div>
         </div>
+        {showAndroidDetails && (
+          <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h4 className="font-bold text-slate-800">مرتجعات المشتريات</h4>
+              <ReportExportActions business={business} title="مرتجعات المشتريات" compact />
+            </div>
+            <div className="mb-3 overflow-x-auto">
+              <table className={table}>
+                <thead className="bg-slate-50 text-xs"><tr><th className="p-2">التاريخ</th><th className="p-2">رقم المرتجع</th><th className="p-2">المورد</th><th className="p-2">طريقة التسوية</th><th className="p-2">السبب</th><th className="p-2">القيمة</th></tr></thead>
+                <tbody>{report.purchaseReturns.rows.map((row) => <tr key={row.id} className="border-t"><td className="p-2">{String(row.date).slice(0, 16)}</td><td className="p-2">{row.returnNumber}</td><td className="p-2">{row.supplierName}</td><td className="p-2">{row.refundMethod === 'cash' ? 'نقدي' : row.refundMethod === 'card' ? 'بطاقة' : 'تسوية رصيد'}</td><td className="p-2">{row.reason || '—'}</td><td className="p-2 font-bold">{money(row.totalReturn)}</td></tr>)}{!report.purchaseReturns.rows.length && empty(6)}</tbody>
+              </table>
+            </div>
+            <h5 className="mb-2 text-sm font-bold">تفاصيل الأصناف المرتجعة</h5>
+            <div className="overflow-x-auto">
+              <table className={table}>
+                <thead className="bg-slate-50 text-xs"><tr><th className="p-2">التاريخ</th><th className="p-2">رقم المرتجع</th><th className="p-2">المورد</th><th className="p-2">الصنف</th><th className="p-2">الكمية</th><th className="p-2">تكلفة الوحدة</th><th className="p-2">الإجمالي</th><th className="p-2">رقم الدفعة</th></tr></thead>
+                <tbody>{report.purchaseReturns.items.map((row, index) => <tr key={row.id ?? index} className="border-t"><td className="p-2">{String(row.date).slice(0, 16)}</td><td className="p-2">{row.returnNumber}</td><td className="p-2">{row.supplierName}</td><td className="p-2">{row.productName}</td><td className="p-2">{formatQty(row.quantity, quantityDecimals)}</td><td className="p-2">{money(row.costPrice)}</td><td className="p-2">{money(row.total)}</td><td className="p-2">{row.batchId || '—'}</td></tr>)}{!report.purchaseReturns.items.length && empty(8)}</tbody>
+              </table>
+            </div>
+          </div>
+        )}
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
           {showAndroidDetails ? (<div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الأصناف الأكثر شراءً بعد خصم المرتجعات</h4><ReportExportActions business={business} title="الأصناف الأكثر شراءً بعد خصم المرتجعات" compact /></div>) : (<h4 className="mb-3 font-bold text-slate-800">الأصناف الأكثر شراءً بعد خصم المرتجعات</h4>)}
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">الصنف</th><th className="p-2">المشتراة</th><th className="p-2">المرتجعة</th><th className="p-2">الصافي</th><th className="p-2">صافي القيمة</th></tr></thead><tbody>{(showAndroidDetails ? report.purchaseProducts : report.purchaseProducts.slice(0, 30)).map((row) => <tr key={row.productId} className="border-t"><td className="p-2">{row.name}</td><td className="p-2">{formatQty(row.quantity, quantityDecimals)}</td><td className="p-2">{formatQty(row.returnedQuantity, quantityDecimals)}</td><td className="p-2 font-bold">{formatQty(row.netQuantity, quantityDecimals)}</td><td className="p-2">{money(row.netTotal)}</td></tr>)}{!report.purchaseProducts.length && empty(5)}</tbody></table></div>
