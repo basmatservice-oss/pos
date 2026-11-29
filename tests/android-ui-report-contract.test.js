@@ -65,3 +65,11 @@ test('operational and financial Android reports include sales and purchase retur
   assert.match(financial, /ReportExportActions/);
   assert.match(sales, /ReportExportActions/);
 });
+
+
+test('Android dialogs remain scrollable within short viewport height', () => {
+  const css = read('../src/index.css');
+  assert.match(css, /\.android-app-shell \.lineage-dialog-panel\s*\{[^}]*max-height:\s*calc\(100dvh - 2rem\)/s);
+  assert.match(css, /\.android-app-shell \.lineage-dialog-panel\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(css, /\.android-app-shell \.lineage-dialog-backdrop\s*\{[^}]*overflow-y:\s*auto/s);
+});
