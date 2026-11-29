@@ -341,12 +341,12 @@ export default function OperationalReports({ startDate, endDate, currency, decim
            <h5 className="mt-4 mb-2 text-sm font-bold">تفاصيل حركة الصندوق</h5>
            <div className="overflow-x-auto"><table className={table}>
              <thead className="bg-slate-50 text-xs"><tr><th className="p-2">التاريخ</th><th className="p-2">الحساب</th><th className="p-2">البيان</th><th className="p-2">المرجع</th><th className="p-2">مدين</th><th className="p-2">دائن</th></tr></thead>
-             <tbody>{report.cashMovements.map((row) => <tr key={row.id} className="border-t"><td className="p-2">{String(row.date).slice(0, 16)}</td><td className="p-2">{row.accountName}</td><td className="p-2">{row.description}</td><td className="p-2">{row.reference || '—'}</td><td className="p-2">{money(row.debit)}</td><td className="p-2">{money(row.credit)}</td></tr>)}{!report.cashMovements.length && empty(6)}</tbody>
+             <tbody>{report.cashMovements.map((row, index) => <tr key={row.id ?? `${row.date}-${row.accountCode}-${index}`} className="border-t"><td className="p-2">{String(row.date).slice(0, 16)}</td><td className="p-2">{row.accountName}</td><td className="p-2">{row.description}</td><td className="p-2">{row.reference || '—'}</td><td className="p-2">{money(row.debit)}</td><td className="p-2">{money(row.credit)}</td></tr>)}{!report.cashMovements.length && empty(6)}</tbody>
            </table></div>
            <h5 className="mt-4 mb-2 text-sm font-bold">تفاصيل حركة البنوك</h5>
            <div className="overflow-x-auto"><table className={table}>
              <thead className="bg-slate-50 text-xs"><tr><th className="p-2">التاريخ</th><th className="p-2">الحساب</th><th className="p-2">البيان</th><th className="p-2">المرجع</th><th className="p-2">مدين</th><th className="p-2">دائن</th></tr></thead>
-             <tbody>{report.bankMovements.map((row) => <tr key={row.id} className="border-t"><td className="p-2">{String(row.date).slice(0, 16)}</td><td className="p-2">{row.accountName}</td><td className="p-2">{row.description}</td><td className="p-2">{row.reference || '—'}</td><td className="p-2">{money(row.debit)}</td><td className="p-2">{money(row.credit)}</td></tr>)}{!report.bankMovements.length && empty(6)}</tbody>
+             <tbody>{report.bankMovements.map((row, index) => <tr key={row.id ?? `${row.date}-${row.accountCode}-${index}`} className="border-t"><td className="p-2">{String(row.date).slice(0, 16)}</td><td className="p-2">{row.accountName}</td><td className="p-2">{row.description}</td><td className="p-2">{row.reference || '—'}</td><td className="p-2">{money(row.debit)}</td><td className="p-2">{money(row.credit)}</td></tr>)}{!report.bankMovements.length && empty(6)}</tbody>
            </table></div>
            <h5 className="mt-4 mb-2 text-sm font-bold">تفاصيل ضريبة المبيعات والمرتجعات</h5>
            <div className="overflow-x-auto"><table className={table}>
