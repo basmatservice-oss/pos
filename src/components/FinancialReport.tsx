@@ -454,17 +454,19 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase, showAnd
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6 bg-slate-50" data-report-section data-report-period={reportPeriodLabel} data-report-filters={reportPeriodLabel}>
-        <div className="mb-4 flex justify-end">
-          {showAndroidDetails && <ReportExportActions business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} title={({
-            summary: 'الملخص المالي للفترة',
-            trialBalance: 'ميزان المراجعة وقائمة الدخل',
-            balanceSheet: 'الميزانية العمومية',
-            aging_cashflow: 'أعمار الديون والتدفقات النقدية',
-            invoices: 'سجل الفواتير',
-            ledger: 'دفتر الأستاذ العام',
-            audit: 'سجل التدقيق'
-          } as const)[activeSubTab]} />}
-        </div>
+        {showAndroidDetails && (
+          <div className="mb-4 flex justify-end">
+            <ReportExportActions business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} title={({
+              summary: 'الملخص المالي للفترة',
+              trialBalance: 'ميزان المراجعة وقائمة الدخل',
+              balanceSheet: 'الميزانية العمومية',
+              aging_cashflow: 'أعمار الديون والتدفقات النقدية',
+              invoices: 'سجل الفواتير',
+              ledger: 'دفتر الأستاذ العام',
+              audit: 'سجل التدقيق'
+            } as const)[activeSubTab]} />
+          </div>
+        )}
         {activeSubTab === 'summary' && (
           <div className="mx-auto max-w-6xl space-y-4">
             <div className="rounded-xl border border-slate-200 bg-white p-4">
