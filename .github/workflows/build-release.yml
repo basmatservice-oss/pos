@@ -1,6 +1,6 @@
 name: Build Smart POS Android Package
 
-# Build the Android 12-16 APK only when explicitly dispatched.
+# Build the Android 12-16 APK on manual dispatch or after a gated workflow update.
 on:
   workflow_dispatch:
   # One-time-safe remote trigger: changing this workflow on the packaging branch
