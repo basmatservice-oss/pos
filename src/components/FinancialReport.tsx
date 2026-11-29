@@ -454,7 +454,7 @@ export default function FinancialReport({ onViewReceipt, onViewPurchase }: Finan
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6 bg-slate-50" data-report-section data-report-period={reportPeriodLabel} data-report-filters={reportPeriodLabel}>
         <div className="mb-4 flex justify-end">
-          <ReportExportActions title={({
+          <ReportExportActions business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} title={({
             summary: 'الملخص المالي للفترة',
             trialBalance: 'ميزان المراجعة وقائمة الدخل',
             balanceSheet: 'الميزانية العمومية',
