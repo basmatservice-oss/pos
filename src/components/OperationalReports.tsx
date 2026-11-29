@@ -3,10 +3,11 @@ import { usePosEntityRecords } from '../hooks/usePosEntityRecords';
 import { buildOperationalReports, matchesOperationalLinkedRecord } from '../utils/operationalReports.js';
 import { formatNumber, formatQty } from '../utils/format';
 import ReportExportActions from './ReportExportActions';
+import type { ReportBusinessInfo } from '../utils/reportExport';
 
-type Props = { startDate: Date; endDate: Date; currency: string; decimals: number; quantityDecimals: number };
+type Props = { startDate: Date; endDate: Date; currency: string; decimals: number; quantityDecimals: number; business?: ReportBusinessInfo };
 
-export default function OperationalReports({ startDate, endDate, currency, decimals, quantityDecimals }: Props) {
+export default function OperationalReports({ startDate, endDate, currency, decimals, quantityDecimals, business }: Props) {
   const [branchFilter, setBranchFilter] = useState('all');
   const [cashierFilter, setCashierFilter] = useState('all');
   const [paymentFilter, setPaymentFilter] = useState('all');
@@ -219,7 +220,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
         </label>
       </div>
       <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">ملخص النشاط للفترة</h4><ReportExportActions title="ملخص النشاط للفترة" compact /></div>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">ملخص النشاط للفترة</h4><ReportExportActions business={business} title="ملخص النشاط للفترة" compact /></div>
         <div className="overflow-x-auto"><table className={table}>
           <thead className="bg-slate-50 text-xs"><tr><th className="p-2">المؤشر</th><th className="p-2">العدد</th><th className="p-2">القيمة</th></tr></thead>
           <tbody>
@@ -240,7 +241,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
         <summary className="cursor-pointer bg-slate-50 px-4 py-3 text-sm font-bold text-indigo-700">فتح التحليل التشغيلي المتقدم: وسائل الدفع، الموظفون، العملاء، المخزون، الديون والورديات</summary>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">صافي المبيعات حسب وسيلة الدفع</h4><ReportExportActions title="صافي المبيعات حسب وسيلة الدفع" compact /></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">صافي المبيعات حسب وسيلة الدفع</h4><ReportExportActions business={business} title="صافي المبيعات حسب وسيلة الدفع" compact /></div>
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">الوسيلة</th><th className="p-2">صافي القيمة</th></tr></thead><tbody>
             <tr className="border-t"><td className="p-2">نقدي</td><td className="p-2 font-bold">{money(report.payments.cashNet)}</td></tr>
             <tr className="border-t"><td className="p-2">بطاقة</td><td className="p-2 font-bold">{money(report.payments.cardNet)}</td></tr>
@@ -250,7 +251,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           <p className="mt-3 text-xs text-slate-500">تحصيلات حسابات العملاء: {money(report.customerCollections)} · مدفوعات الموردين: {money(report.supplierPayments)}</p>
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">المصروفات حسب التصنيف</h4><ReportExportActions title="المصروفات حسب التصنيف" compact /></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">المصروفات حسب التصنيف</h4><ReportExportActions business={business} title="المصروفات حسب التصنيف" compact /></div>
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">التصنيف</th><th className="p-2">القيمة</th></tr></thead><tbody>
             {report.expenses.map((row) => <tr key={row.category} className="border-t"><td className="p-2">{row.category}</td><td className="p-2 font-bold">{money(row.total)}</td></tr>)}
             {!report.expenses.length && empty(2)}
@@ -258,23 +259,23 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           </tbody></table></div>
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">أداء الموظفين حسب منفذ الفاتورة</h4><ReportExportActions title="أداء الموظفين حسب منفذ الفاتورة" compact /></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">أداء الموظفين حسب منفذ الفاتورة</h4><ReportExportActions business={business} title="أداء الموظفين حسب منفذ الفاتورة" compact /></div>
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">الموظف</th><th className="p-2">الفواتير</th><th className="p-2">صافي المبيعات</th></tr></thead><tbody>{report.staff.map((row) => <tr key={row.name} className="border-t"><td className="p-2">{row.name}</td><td className="p-2">{row.count}</td><td className="p-2 font-bold">{money(row.netSales)}</td></tr>)}{!report.staff.length && empty(3)}</tbody></table></div>
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">العملاء الأكثر شراءً</h4><ReportExportActions title="العملاء الأكثر شراءً" compact /></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">العملاء الأكثر شراءً</h4><ReportExportActions business={business} title="العملاء الأكثر شراءً" compact /></div>
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">العميل</th><th className="p-2">الفواتير</th><th className="p-2">المبيعات</th><th className="p-2">المرتجعات</th></tr></thead><tbody>{report.customers.map((row) => <tr key={row.id} className="border-t"><td className="p-2">{row.name}</td><td className="p-2">{row.orders}</td><td className="p-2">{money(row.netSales)}</td><td className="p-2">{money(row.returns)}</td></tr>)}{!report.customers.length && empty(4)}</tbody></table></div>
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الموردون والمشتريات</h4><ReportExportActions title="الموردون والمشتريات" compact /></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الموردون والمشتريات</h4><ReportExportActions business={business} title="الموردون والمشتريات" compact /></div>
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">المورد</th><th className="p-2">الفواتير</th><th className="p-2">صافي المشتريات</th><th className="p-2">المدفوع</th></tr></thead><tbody>{report.suppliers.map((row) => <tr key={row.id || row.name} className="border-t"><td className="p-2">{row.name}</td><td className="p-2">{row.invoices}</td><td className="p-2">{money(row.netPurchases)}</td><td className="p-2">{money(row.paid)}</td></tr>)}{!report.suppliers.length && empty(4)}</tbody></table></div>
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الأصناف الأكثر شراءً بعد خصم المرتجعات</h4><ReportExportActions title="الأصناف الأكثر شراءً بعد خصم المرتجعات" compact /></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الأصناف الأكثر شراءً بعد خصم المرتجعات</h4><ReportExportActions business={business} title="الأصناف الأكثر شراءً بعد خصم المرتجعات" compact /></div>
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">الصنف</th><th className="p-2">المشتراة</th><th className="p-2">المرتجعة</th><th className="p-2">الصافي</th><th className="p-2">صافي القيمة</th></tr></thead><tbody>{report.purchaseProducts.map((row) => <tr key={row.productId} className="border-t"><td className="p-2">{row.name}</td><td className="p-2">{formatQty(row.quantity, quantityDecimals)}</td><td className="p-2">{formatQty(row.returnedQuantity, quantityDecimals)}</td><td className="p-2 font-bold">{formatQty(row.netQuantity, quantityDecimals)}</td><td className="p-2">{money(row.netTotal)}</td></tr>)}{!report.purchaseProducts.length && empty(5)}</tbody></table></div>
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">دوران المخزون والأصناف الراكدة</h4><ReportExportActions title="دوران المخزون والأصناف الراكدة" compact /></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">دوران المخزون والأصناف الراكدة</h4><ReportExportActions business={business} title="دوران المخزون والأصناف الراكدة" compact /></div>
           <div className="overflow-x-auto"><table className={table}>
             <thead className="bg-slate-50 text-xs"><tr><th className="p-2">مؤشر دوران المخزون</th><th className="p-2">القيمة</th></tr></thead>
             <tbody>
@@ -297,7 +298,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           </div>
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">أعمار ديون العملاء والموردين</h4><ReportExportActions title="أعمار ديون العملاء والموردين" compact /></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">أعمار ديون العملاء والموردين</h4><ReportExportActions business={business} title="أعمار ديون العملاء والموردين" compact /></div>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div><h5 className="mb-2 text-sm font-bold">الذمم المدينة: {money(report.receivablesAging.total)}</h5>{Object.entries(report.receivablesAging.buckets).map(([key, value]) => <div key={key} className="flex justify-between border-b py-1 text-xs"><span>{key}</span><strong>{money(value)}</strong></div>)}</div>
             <div><h5 className="mb-2 text-sm font-bold">الذمم الدائنة: {money(report.payablesAging.total)}</h5>{Object.entries(report.payablesAging.buckets).map(([key, value]) => <div key={key} className="flex justify-between border-b py-1 text-xs"><span>{key}</span><strong>{money(value)}</strong></div>)}</div>
@@ -311,7 +312,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           <p className="mt-2 text-xs text-slate-500">الدفعات غير المرتبطة بمستند مصدر تُعرض منفصلة ولا تُخصم اعتباطيًا من أعمار فواتير بعينها. تقدير الأعمار لا يستبدل كشف الحساب التفصيلي.</p>
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الورديات وتسوية الصندوق</h4><ReportExportActions title="الورديات وتسوية الصندوق" compact /></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الورديات وتسوية الصندوق</h4><ReportExportActions business={business} title="الورديات وتسوية الصندوق" compact /></div>
           <div className="mb-2 grid grid-cols-3 gap-2 text-xs"><div>الورديات: <strong>{report.shifts.count}</strong></div><div>المفتوحة: <strong>{report.shifts.open}</strong></div><div>المغلقة: <strong>{report.shifts.closed}</strong></div></div>
           <p className="mb-2 text-sm">إجمالي فرق الصندوق: <strong>{money(report.shifts.variance)}</strong></p>
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">الوردية</th><th className="p-2">البداية</th><th className="p-2">المتوقع</th><th className="p-2">المحسوب من الحركات</th><th className="p-2">الفعلي</th><th className="p-2">فرق الإقفال</th></tr></thead><tbody>{report.shifts.rows.map((row) => <tr key={row.id} className="border-t"><td className="p-2">{row.id}</td><td className="p-2">{String(row.startTime).slice(0, 16)}</td><td className="p-2">{money(row.expectedCash)}</td><td className="p-2">{money(row.calculatedCash)}</td><td className="p-2">{row.actualCash == null ? 'لم تغلق' : money(row.actualCash)}</td><td className="p-2">{row.variance == null ? '—' : money(row.variance)}</td></tr>)}{!report.shifts.rows.length && empty(6)}</tbody></table></div>
@@ -332,7 +333,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
           </div>
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الحسابات البنكية والضرائب</h4><ReportExportActions title="الحسابات البنكية والضرائب" compact /></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الحسابات البنكية والضرائب</h4><ReportExportActions business={business} title="الحسابات البنكية والضرائب" compact /></div>
           <p className="mb-2 text-sm">ضريبة المخرجات: {money(report.taxes.outputTax)} | ضريبة مرتجعات المبيعات: {money(report.taxes.returnedTax)} | صافي ضريبة المخرجات: <strong>{money(report.taxes.netOutputTax)}</strong></p><p className="mb-2 text-xs text-slate-500">هذا الجزء يعرض ضريبة المبيعات فقط؛ بيانات الشراء الحالية لا تتضمن حقل ضريبة مدخلات مستقلًا، لذلك لا يمثل صافي الضريبة المستحقة بعد خصم ضريبة المشتريات.</p>
           <h5 className="mb-2 text-sm font-bold">الصندوق والحسابات النقدية</h5>
           <div className="mb-3 overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">الحساب النقدي</th><th className="p-2">الرصيد الحالي</th><th className="p-2">مدين خلال الفترة</th><th className="p-2">دائن خلال الفترة</th></tr></thead><tbody>{report.cashAccounts.map((row) => <tr key={row.code} className="border-t"><td className="p-2">{row.name}</td><td className="p-2">{money(row.balance)}</td><td className="p-2">{money(row.debit)}</td><td className="p-2">{money(row.credit)}</td></tr>)}{!report.cashAccounts.length && empty(4)}</tbody></table></div>
@@ -355,12 +356,12 @@ export default function OperationalReports({ startDate, endDate, currency, decim
            </table></div>
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الحضور والرواتب</h4><ReportExportActions title="الحضور والرواتب" compact /></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">الحضور والرواتب</h4><ReportExportActions business={business} title="الحضور والرواتب" compact /></div>
           <div className="grid grid-cols-2 gap-2 text-sm"><div>سجلات الحضور: <strong>{report.attendance.records}</strong></div><div>ساعات العمل: <strong>{formatQty(report.attendance.hours, quantityDecimals)}</strong></div><div>حاضر: <strong>{report.attendance.present}</strong></div><div>غائب: <strong>{report.attendance.absent}</strong></div><div>متأخر: <strong>{report.attendance.late}</strong></div></div>
           <div className="mt-3 space-y-1">{report.employeePayroll.map((row) => <div key={row.name} className="flex justify-between border-b py-1 text-sm"><span>{row.name}</span><strong>{money(row.total)}</strong></div>)}</div>
         </div>
         <div className={section} data-report-section data-report-filters={activeFilterSummary} data-report-period={`${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">حركة المخزون بالوحدة الأساسية</h4><ReportExportActions title="حركة المخزون بالوحدة الأساسية" compact /></div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold text-slate-800">حركة المخزون بالوحدة الأساسية</h4><ReportExportActions business={business} title="حركة المخزون بالوحدة الأساسية" compact /></div>
           <div className="overflow-x-auto"><table className={table}><thead className="bg-slate-50 text-xs"><tr><th className="p-2">نوع الحركة</th><th className="p-2">عددها</th><th className="p-2">وارد</th><th className="p-2">صادر</th><th className="p-2">الصافي</th></tr></thead><tbody>{report.inventory.map((row) => <tr key={row.type} className="border-t"><td className="p-2">{row.type}</td><td className="p-2">{row.count}</td><td className="p-2">{formatQty(row.quantityIn, quantityDecimals)}</td><td className="p-2">{formatQty(row.quantityOut, quantityDecimals)}</td><td className="p-2">{formatQty(row.netQuantity, quantityDecimals)}</td></tr>)}{!report.inventory.length && empty(5)}</tbody></table></div>
         </div>
       </div>
