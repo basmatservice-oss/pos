@@ -1,4 +1,4 @@
-name: Build Smart POS Android and Windows Packages
+name: Build Smart POS Android Package
 
 # Build final packages automatically whenever the packaging branch changes.
 # Manual dispatch remains available for an explicit rebuild.
@@ -128,41 +128,5 @@ jobs:
         with:
           name: smartpos-android-apk
           path: artifacts/*.apk
-          if-no-files-found: error
-          retention-days: 30
-
-  build-windows:
-    name: Build Windows 7-11 x64 installer
-    runs-on: windows-2022
-    steps:
-      - name: Checkout packaging branch
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Set up Python for native module rebuild
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install project dependencies and reconcile lockfile
-        run: npm install --no-audit --no-fund
-
-      - name: Rebuild native modules for Electron 22.3.27
-        env:
-          GYP_DEFINES: openssl_fips=
-        run: npx electron-builder install-app-deps
-
-      - name: Build Windows x64 NSIS installer
-        run: npm run package:win
-
-      - name: Upload Windows installer
-        uses: actions/upload-artifact@v4
-        with:
-          name: smartpos-windows-x64-exe
-          path: release/*.exe
           if-no-files-found: error
           retention-days: 30
