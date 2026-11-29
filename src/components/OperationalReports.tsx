@@ -89,10 +89,10 @@ export default function OperationalReports({ startDate, endDate, currency, decim
   const money = (value: number) => formatNumber(value, decimals) + ' ' + currency;
   const activeFilterSummary = [
     branchFilter !== 'all' ? 'الفرع: ' + (branches.find((row) => String(row.id) === branchFilter)?.name || branchFilter) : '',
-    cashierFilter !== 'all' ? 'الكاشير: ' + cashierFilter : '',
-    paymentFilter !== 'all' ? 'وسيلة الدفع: ' + paymentFilter : '',
-    customerFilter !== 'all' ? 'العميل: ' + (customers.find((row) => String(row.id) === customerFilter)?.name || customerFilter) : '',
-    supplierFilter !== 'all' ? 'المورد: ' + (suppliers.find((row) => String(row.id) === supplierFilter)?.name || supplierFilter) : '',
+    cashierFilter !== 'all' ? 'مرشح المبيعات - الكاشير: ' + cashierFilter : '',
+    paymentFilter !== 'all' ? 'مرشح المبيعات - وسيلة الدفع: ' + paymentFilter : '',
+    customerFilter !== 'all' ? 'مرشح المبيعات والديون - العميل: ' + (customers.find((row) => String(row.id) === customerFilter)?.name || customerFilter) : '',
+    supplierFilter !== 'all' ? 'مرشح المشتريات - المورد: ' + (suppliers.find((row) => String(row.id) === supplierFilter)?.name || supplierFilter) : '',
   ].filter(Boolean).join('، ') || 'كل السجلات المطابقة للفترة';
   const section = 'rounded-xl border border-slate-200 p-3 min-w-0';
   const table = 'w-full min-w-[420px] text-right text-sm';
