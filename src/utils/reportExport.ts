@@ -66,7 +66,7 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
       rows.push([]);
     });
     const summaryClone = element.cloneNode(true) as HTMLElement;
-    summaryClone.querySelectorAll('table,.report-export-actions,input,select,textarea').forEach((node) => node.remove());
+    summaryClone.querySelectorAll('table,.report-export-actions,input,select,textarea,[data-no-print]').forEach((node) => node.remove());
     const summaryLines = (summaryClone.innerText || summaryClone.textContent || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
     if (summaryLines.length) {
       rows.push(['الملخص والملاحظات']);
