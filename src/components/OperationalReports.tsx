@@ -17,6 +17,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
   const products = usePosEntityRecords<any>('products');
   const orders = usePosEntityRecords<any>('orders');
   const returns = usePosEntityRecords<any>('returns');
+  const returnItems = usePosEntityRecords<any>('returnItems');
   const purchases = usePosEntityRecords<any>('purchases');
   const purchaseItems = usePosEntityRecords<any>('purchaseItems');
   const purchaseReturns = usePosEntityRecords<any>('purchaseReturns');
@@ -69,6 +70,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
       const original = orders.find((order) => String(order.id) === String(row.originalOrderId));
       return original && filteredOrderIds.has(String(original.id));
     }),
+    returnItems,
     purchases: purchases.filter((row) => branchMatches(row) && (supplierFilter === 'all' || String(row.supplierId ?? '') === supplierFilter)),
     purchaseReturns: purchaseReturns.filter((row) => linkedRecordMatches(row, purchasesById.get(String(row.originalPurchaseId ?? '')), supplierFilter, 'supplierId')),
     expenses: expenses.filter(branchMatches),
@@ -81,7 +83,7 @@ export default function OperationalReports({ startDate, endDate, currency, decim
     shifts: shifts.filter(branchMatches),
     shiftMovements: shiftMovements.filter(branchMatches),
     accounts, transactions: showAndroidDetails ? filteredTransactions : transactions, attendance: attendance.filter(branchMatches),
-  }), [startDate, endDate, filteredOrders, filteredOrderIds, orders, returns, purchases, purchaseItems, purchaseReturns, purchaseReturnItems,
+  }), [startDate, endDate, filteredOrders, filteredOrderIds, orders, returns, returnItems, purchases, purchaseItems, purchaseReturns, purchaseReturnItems,
     expenses, payrolls, employees, customers, suppliers, customerPayments, supplierPayments, inventoryMovements, inventoryBatches, shifts, shiftMovements, accounts, transactions, filteredTransactions, journalEntries, journalEntriesById, attendance, products, branchFilter, supplierFilter, customerFilter, ordersById, purchasesById, showAndroidDetails]);
 
   const money = (value: number) => formatNumber(value, decimals) + ' ' + currency;
