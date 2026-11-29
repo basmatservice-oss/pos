@@ -276,8 +276,27 @@ body.theme-playful {
   max-width: 100%;
 }
 @media (max-width: 640px) {
-  .android-app-content table { min-width: 560px; }
-  .android-app-content .overflow-x-auto { max-width: 100%; }
+  .android-app-content table {
+    width: 100%;
+    min-width: 0;
+    table-layout: auto;
+  }
+  .android-app-content .overflow-x-auto {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .android-app-content .overflow-x-auto table[class*="min-w-"] {
+    width: max-content;
+    min-width: max-content;
+  }
+  .android-app-content th,
+  .android-app-content td {
+    overflow-wrap: anywhere;
+    word-break: normal;
+    padding-inline: .45rem;
+  }
 }
 
 /* Dedicated launcher surface */
