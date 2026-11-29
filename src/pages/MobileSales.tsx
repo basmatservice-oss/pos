@@ -810,7 +810,7 @@ const MobileSales: React.FC = () => {
   );
 
   return (
-    <div className="lineage-mobile-shell relative flex h-[100dvh] min-h-0 flex-col items-center overflow-hidden bg-slate-50" dir={lang === 'en' ? 'ltr' : 'rtl'}>
+    <div className={`lineage-mobile-shell android-mobile-shell relative flex h-[100dvh] min-h-0 flex-col items-center overflow-hidden bg-slate-50`} dir={lang === 'en' ? 'ltr' : 'rtl'}>
       <div className="lineage-mobile-app relative flex h-full min-h-0 w-full max-w-md flex-col overflow-hidden border-x border-slate-200 bg-white">
         {/* Top Header */}
         <header className="lineage-mobile-header bg-white px-4 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
