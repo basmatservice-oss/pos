@@ -125,3 +125,17 @@ test('Android guide search, categories, and navigation remain local and offline'
   assert.doesNotMatch(guide, /<img\b|\bsrc=/);
   assert.doesNotMatch(guide, /fetch\s*\(|axios\.|apiService/);
 });
+
+
+test('Android sales and purchase receipt previews preserve thermal width and remain scrollable', () => {
+  const salesReceipt = read('../src/components/Receipt.tsx');
+  const purchaseReceipt = read('../src/components/PurchaseReceipt.tsx');
+  const reportsPage = read('../src/pages/Reports.tsx');
+  const css = read('../src/index.css');
+  assert.match(salesReceipt, /w-\[80mm\]/);
+  assert.match(purchaseReceipt, /lineage-purchase-receipt-document/);
+  assert.match(reportsPage, /lineage-receipt-preview[^\n]*overflow-y-auto/);
+  assert.match(css, /\.android-app-shell \.lineage-receipt-preview[\s\S]*?overflow-y:\s*auto/);
+  assert.match(css, /\.android-app-shell \.lineage-receipt-document,[\s\S]*?\.android-app-shell \.lineage-purchase-receipt-document[\s\S]*?max-width:\s*80mm/);
+  assert.match(css, /\.android-app-shell \.lineage-receipt-modal-actions button[\s\S]*?min-height:\s*2\.85rem/);
+});
