@@ -497,10 +497,10 @@ export default function Reports() {
     ]);
     const csvCell = (value: unknown) => {
       const text = String(value ?? '');
-      const safeText = typeof value === 'string' && /^[\\s\\u0000]*[=+@-]/.test(text) ? "'" + text : text;
+      const safeText = typeof value === 'string' && /^[\s\u0000]*[=+@-]/.test(text) ? "'" + text : text;
       return '"' + safeText.replace(/"/g, '""') + '"';
     };
-    const csvContent = '\\uFEFF' + [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\\r\\n');
+    const csvContent = '\uFEFF' + [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
     await saveCsvContent('تفاصيل المبيعات', csvContent);
     toast.success(isAndroidApp ? 'تم حفظ ملف CSV في التنزيلات' : 'تم تجهيز ملف CSV');
   };
