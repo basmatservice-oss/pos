@@ -41,6 +41,13 @@ export async function exportReportSectionCsv(title: string, element: HTMLElement
       Array.from(table.querySelectorAll('tfoot tr')).forEach((row) => rows.push(Array.from(row.querySelectorAll('th,td')).map(cellText)));
       rows.push([]);
     });
+    const summaryClone = element.cloneNode(true) as HTMLElement;
+    summaryClone.querySelectorAll('table,.report-export-actions,button,input,select,textarea').forEach((node) => node.remove());
+    const summaryLines = (summaryClone.innerText || summaryClone.textContent || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    if (summaryLines.length) {
+      rows.push(['الملخص والملاحظات']);
+      summaryLines.forEach((line) => rows.push([line]));
+    }
   } else {
     const clone = element.cloneNode(true) as HTMLElement;
     clone.querySelectorAll('.report-export-actions,button,input,select,textarea').forEach((node) => node.remove());
