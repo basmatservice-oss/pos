@@ -51,8 +51,28 @@ const csvCell = (value: CellValue): string => {
   return `"${safeText.replace(/"/g, '""')}"`;
 };
 
-const cellText = (cell: Element): string =>
-  (cell as HTMLElement).innerText?.replace(/\s+/g, ' ').trim() || cell.textContent?.replace(/\s+/g, ' ').trim() || '';
+const cellText = (cell: Element): string => {
+  const clone = cell.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll('button,[data-no-export]').forEach((node) => node.remove());
+  return clone.innerText?.replace(/\s+/g, ' ').trim() || clone.textContent?.replace(/\s+/g, ' ').trim() || '';
+};
+
+const findTableTitle = (table: HTMLTableElement, scope: HTMLElement): string => {
+  let current: Element | null = table;
+  while (current && current !== scope) {
+    let sibling = current.previousElementSibling;
+    while (sibling) {
+      const heading = sibling.matches('h1,h2,h3,h4,h5,[data-report-table-title]')
+        ? sibling
+        : sibling.querySelector('h1,h2,h3,h4,h5,[data-report-table-title]');
+      const title = heading ? cellText(heading) : '';
+      if (title) return title;
+      sibling = sibling.previousElementSibling;
+    }
+    current = current.parentElement;
+  }
+  return '';
+};
 
 export async function exportReportSectionCsv(title: string, element: HTMLElement, business?: ReportBusinessInfo): Promise<void> {
   const rows: CellValue[][] = [
