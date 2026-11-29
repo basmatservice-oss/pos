@@ -3569,17 +3569,16 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 }
 
 
-/* Pages with a full-height, self-scrolling workspace own vertical scrolling.
-   Disable the shell scroller for these routes to prevent nested page scrolling. */
-.android-app-content:has(> .lineage-inventory-page),
-.android-app-content:has(> .lineage-reports-page),
-.android-app-content:has(> .lineage-purchases-page) {
+/* Full-height workspace pages own vertical scrolling to prevent nested shell scrolling. */
+.android-app-content:has(> :is(.lineage-inventory-page, .lineage-reports-page, .lineage-purchases-page, .lineage-returns-page, .lineage-customers-page)) {
   overflow-y: hidden;
   overscroll-behavior-y: none;
 }
 .android-app-content:has(> .lineage-inventory-page) > .lineage-inventory-page,
 .android-app-content:has(> .lineage-reports-page) > .lineage-reports-page,
-.android-app-content:has(> .lineage-purchases-page) > .lineage-purchases-page {
+.android-app-content:has(> .lineage-purchases-page) > .lineage-purchases-page,
+.android-app-content:has(> .lineage-returns-page) > .lineage-returns-page,
+.android-app-content:has(> .lineage-customers-page) > .lineage-customers-page {
   min-height: 0;
   height: 100%;
   overflow-y: auto;
