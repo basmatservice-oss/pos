@@ -47,7 +47,7 @@ This was a source-code review. It was not a visual test on a physical Android de
 - PDF opens Android's system print flow, where the user can choose **Save as PDF**.
 - Exports include business identity, report title, date range, active filters, and all rows rendered by the report.
 - Removed 15/30-row display caps from operational report tables.
-- Added detailed shift movements, cash-account movements, bank-account movements, and sales/return tax rows.
+- Added detailed sales-return and purchase-return headers/items, shift movements, cash-account movements, bank-account movements, and sales/return tax rows.
 - Added detailed cash/bank movements to the financial report and converted balance-sheet details to tables.
 - Added a unit test for the new operational movement data.
 
@@ -55,6 +55,7 @@ This was a source-code review. It was not a visual test on a physical Android de
 
 - Added shared Android layout rules that apply across the six themes.
 - Added theme-variable styling for the new guide and report export controls.
+- Kept expanded report tables, export controls, and the guide restricted to Android so the desktop report layout and app launcher remain unchanged.
 - Preserved theme-specific colors and visual treatments rather than replacing all themes with one appearance.
 
 ## Acceptance test matrix
