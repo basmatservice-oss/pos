@@ -387,6 +387,18 @@ export function buildOperationalReports({
       cashExpenses, cashPurchaseRefunds, calculatedCash,
       variance: shift.actualCash == null ? null : amount(shift.actualCash) - amount(shift.expectedCash) };
   });
+  const shiftMovementRows = shiftMovements
+    .filter((row) => shiftIds.has(String(row.shiftId)) && inRange(row.createdAt || row.date, start, end))
+    .map((row) => ({
+      id: row.id,
+      shiftId: row.shiftId,
+      date: row.createdAt || row.date || '',
+      type: row.type || 'حركة',
+      description: row.description || row.note || '',
+      amount: amount(row.amount),
+    }))
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
   const accountActivity = (account) => {
     const rows = transactions.filter((tx) => String(tx.accountId) === String(account.code) && inRange(tx.createdAt, start, end));
     return { code: account.code, name: account.name, balance: amount(account.balance),
@@ -397,8 +409,34 @@ export function buildOperationalReports({
     /cash|صندوق|نقد/i.test(String(account.name || ''))).map(accountActivity);
   const bankRows = accounts.filter((account) => /bank|بنك|مصرف/i.test(String(account.name || '') + ' ' + String(account.code || '')))
     .map(accountActivity);
+  const cashAccountCodes = new Set(cashRows.map((row) => String(row.code)));
+  const bankAccountCodes = new Set(bankRows.map((row) => String(row.code)));
+  const accountNameByCode = new Map(accounts.map((row) => [String(row.code), String(row.name || row.code)]));
+  const accountMovementRows = (codes) => transactions
+    .filter((row) => codes.has(String(row.accountId)) && inRange(row.createdAt || row.date, start, end))
+    .map((row) => ({
+      id: row.id,
+      date: row.createdAt || row.date || '',
+      accountCode: String(row.accountId),
+      accountName: accountNameByCode.get(String(row.accountId)) || String(row.accountId),
+      description: row.description || row.memo || row.referenceType || row.type || 'حركة حساب',
+      reference: row.reference || row.referenceId || '',
+      debit: amount(row.debit || (row.type === 'debit' ? row.amount : 0)),
+      credit: amount(row.credit || (row.type === 'credit' ? row.amount : 0)),
+    }))
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  const cashMovementRows = accountMovementRows(cashAccountCodes);
+  const bankMovementRows = accountMovementRows(bankAccountCodes);
   const outputTax = sales.reduce((sum, row) => sum + amount(row.taxAmount), 0);
   const returnedTax = salesReturns.reduce((sum, row) => sum + amount(row.taxAmount), 0);
+  const taxRows = [
+    ...sales.filter((row) => amount(row.taxAmount) !== 0).map((row) => ({
+      date: row.createdAt, type: 'ضريبة مبيعات', reference: row.receiptNumber || row.id, tax: amount(row.taxAmount),
+    })),
+    ...salesReturns.filter((row) => amount(row.taxAmount) !== 0).map((row) => ({
+      date: row.createdAt, type: 'ضريبة مرتجعات', reference: row.receiptNumber || row.id, tax: -amount(row.taxAmount),
+    })),
+  ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   const attendanceRows = attendance.filter((row) => inRange(row.date || row.checkIn, start, end));
   const attendanceSummary = { records: attendanceRows.length,
     present: attendanceRows.filter((row) => /present|حاضر/i.test(String(row.status || ''))).length,
@@ -433,10 +471,12 @@ export function buildOperationalReports({
     inventoryTurnover: { cogs: netCogs, beginningValue: beginningInventoryValue, averageValue: averageInventoryValue, endingValue: endingInventoryValue, ratio: inventoryTurnover, staleProducts: inventoryAgeRows.filter((row) => row.status === 'راكد').length },
     shifts: { count: shiftRows.length, closed: shiftRows.filter((row) => row.actualCash !== null).length,
       open: shiftRows.filter((row) => row.actualCash === null).length,
-      variance: shiftRows.reduce((sum, row) => sum + (row.variance ?? 0), 0), rows: shiftRows },
+      variance: shiftRows.reduce((sum, row) => sum + (row.variance ?? 0), 0), rows: shiftRows, movements: shiftMovementRows },
     cashAccounts: cashRows,
     banks: bankRows,
-    taxes: { outputTax, returnedTax, netOutputTax: outputTax - returnedTax },
+    cashMovements: cashMovementRows,
+    bankMovements: bankMovementRows,
+    taxes: { outputTax, returnedTax, netOutputTax: outputTax - returnedTax, rows: taxRows },
     attendance: attendanceSummary,
     employeePayroll: employees.map((employee) => ({ name: employee.name,
       total: periodPayroll.filter((row) => String(row.employeeId) === String(employee.id))
