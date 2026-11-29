@@ -3569,10 +3569,24 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 }
 
 
-/* Full-height workspace pages own vertical scrolling to prevent nested shell scrolling. */
-.android-app-content:has(> :is(.lineage-inventory-page, .lineage-reports-page, .lineage-purchases-page, .lineage-returns-page, .lineage-customers-page, .lineage-expenses-page, .lineage-suppliers-page, .lineage-employees-page, .lineage-attendance-page, .lineage-shifts-page, .lineage-dashboard-page, .lineage-apps-page)) {
-  overflow-y: hidden;
-  overscroll-behavior-y: none;
+/* Full-height Android workspace pages own vertical scrolling without CSS :has(), for older WebViews. */
+.android-app-content > .lineage-inventory-page,
+.android-app-content > .lineage-reports-page,
+.android-app-content > .lineage-purchases-page,
+.android-app-content > .lineage-returns-page,
+.android-app-content > .lineage-customers-page,
+.android-app-content > .lineage-expenses-page,
+.android-app-content > .lineage-suppliers-page,
+.android-app-content > .lineage-employees-page,
+.android-app-content > .lineage-attendance-page,
+.android-app-content > .lineage-shifts-page,
+.android-app-content > .lineage-dashboard-page,
+.android-app-content > .lineage-apps-page {
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .android-app-content:has(> .lineage-inventory-page) > .lineage-inventory-page,
 .android-app-content:has(> .lineage-reports-page) > .lineage-reports-page,
