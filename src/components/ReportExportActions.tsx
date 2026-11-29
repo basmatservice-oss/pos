@@ -12,15 +12,15 @@ const findReportScope = (button: HTMLButtonElement): HTMLElement | null =>
   button.closest('[data-report-section]') as HTMLElement | null;
 
 export default function ReportExportActions({ title, compact = false }: Props) {
-  const handleCsv = (event: MouseEvent<HTMLButtonElement>) => {
+  const handleCsv = async (event: MouseEvent<HTMLButtonElement>) => {
     const scope = findReportScope(event.currentTarget);
     if (!scope) {
       toast.error('تعذر تحديد محتوى التقرير للتصدير');
       return;
     }
     try {
-      exportReportSectionCsv(title, scope);
-      toast.success('تم تجهيز ملف CSV');
+      await exportReportSectionCsv(title, scope);
+      toast.success('تم حفظ ملف CSV في التنزيلات');
     } catch (error) {
       console.error('CSV report export failed:', error);
       toast.error('تعذر تصدير التقرير إلى CSV');
