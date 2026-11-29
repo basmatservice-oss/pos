@@ -111,8 +111,13 @@ class PosDocumentPrintPlugin : Plugin() {
                         printStarted = true
                         try {
                             val manager = activity.getSystemService(Context.PRINT_SERVICE) as PrintManager
+                            val mediaSize = if (call.getBoolean("landscape", false) == true) {
+                                PrintAttributes.MediaSize.ISO_A4.asLandscape()
+                            } else {
+                                PrintAttributes.MediaSize.ISO_A4.asPortrait()
+                            }
                             val attributes = PrintAttributes.Builder()
-                                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                .setMediaSize(mediaSize)
                                 .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
                                 .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                                 .build()
