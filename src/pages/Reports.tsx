@@ -552,7 +552,7 @@ export default function Reports() {
           </div>
         </div>
 
-        {isAndroidApp && activeMainTab !== 'financial' && (
+        {activeMainTab !== 'financial' && (
           <ReportExportActions business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} title={activeMainTab === 'overview'
             ? 'نظرة عامة للمبيعات'
             : activeMainTab === 'products'
