@@ -47,7 +47,9 @@ jobs:
       - name: Run unit tests
         shell: pwsh
         run: |
-          $testFiles = Get-ChildItem -Path tests -File | Where-Object { $_.Name -match '\\.test\\.(js|ts)
+          $testFiles = Get-ChildItem -Path tests -File | Where-Object { $_.Name.EndsWith('.test.js') -or $_.Name.EndsWith('.test.ts') } | ForEach-Object { $_.FullName }
+          if (-not $testFiles) { throw 'No unit test files were found' }
+          node --import tsx --test $testFiles
 
       - name: Validate TypeScript
         run: npm run lint
