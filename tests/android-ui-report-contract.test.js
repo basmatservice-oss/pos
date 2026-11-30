@@ -254,6 +254,7 @@ test('desktop reports expose the same PDF and CSV export entry point as Android'
   const exporter = read('../src/utils/reportExport.ts');
   assert.match(reports, /activeMainTab !== 'financial' && \(/);
   assert.doesNotMatch(reports, /isAndroidApp && activeMainTab !== 'financial'/);
+  assert.match(reports, /<OperationalReports[\\s\\S]*?showAndroidDetails=\\{true\\}/);
   assert.match(exporter, /URL\.createObjectURL/);
   assert.match(exporter, /frame\.contentWindow\?\.print\(\)/);
   assert.match(exporter, /Capacitor\.isNativePlatform\(\)/);
