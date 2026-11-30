@@ -1041,7 +1041,7 @@ export default function Reports() {
       )}
 
       {activeMainTab === 'operations' && (
-        <OperationalReports startDate={stats.startDate} endDate={stats.endDate} currency={storeSettings.currency} decimals={decimals} quantityDecimals={qtyDecimals} business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} showAndroidDetails={isAndroidApp} />
+        <OperationalReports startDate={stats.startDate} endDate={stats.endDate} currency={storeSettings.currency} decimals={decimals} quantityDecimals={qtyDecimals} business={{ name: storeSettings.businessName, address: storeSettings.businessAddress, phone: storeSettings.businessPhone, taxNumber: storeSettings.taxNumber }} showAndroidDetails={true} />
       )}
 
       {activeMainTab === 'financial' && (
