@@ -3689,11 +3689,12 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     overflow: hidden;
   }
   .android-app-shell .lineage-purchase-products {
-    flex: 0 0 38%;
+    flex: 0 0 30%;
     width: 100%;
-    height: 38%;
-    max-height: 48%;
-    padding: .55rem .65rem .35rem;
+    height: 30%;
+    max-height: 36%;
+    min-height: 7.5rem;
+    padding: .5rem .6rem .3rem;
     overflow: hidden;
   }
   .android-app-shell .lineage-purchase-toolbar {
@@ -3720,8 +3721,20 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     overflow: hidden;
   }
   .android-app-shell .lineage-purchase-meta {
-    padding: .65rem .75rem;
-    gap: .5rem;
+    flex: 0 1 auto;
+    max-height: 34%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: .5rem .65rem;
+    gap: .4rem;
+  }
+  .android-app-shell .lineage-purchase-meta > .grid.grid-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .android-app-shell .lineage-purchase-meta > .grid.grid-cols-3 > div:first-child {
+    grid-column: span 2;
   }
   .android-app-shell .lineage-purchase-meta > .grid.grid-cols-3 {
     gap: .4rem;
@@ -3731,14 +3744,26 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
   }
   .android-app-shell .lineage-purchase-cart-items {
     flex: 1 1 0;
-    min-height: 2.5rem;
-    padding: .5rem .65rem;
+    min-height: 4.25rem;
+    padding: .4rem .6rem;
   }
   .android-app-shell .lineage-purchase-footer {
     flex: 0 1 auto;
-    max-height: 48%;
-    padding: .55rem .7rem calc(.55rem + env(safe-area-inset-bottom));
-    gap: .45rem;
+    max-height: 42%;
+    padding: .45rem .6rem calc(.45rem + env(safe-area-inset-bottom));
+    gap: .35rem;
+  }
+  .android-app-shell .lineage-purchase-footer > .grid.grid-cols-3 {
+    gap: .3rem;
+  }
+  .android-app-shell .lineage-purchase-footer input,
+  .android-app-shell .lineage-purchase-footer select {
+    padding: .3rem;
+    font-size: .7rem;
+  }
+  .android-app-shell .lineage-purchase-footer button {
+    min-height: 2.5rem;
+    padding-block: .45rem;
   }
   .android-app-shell .lineage-purchase-footer .grid.grid-cols-3 {
     gap: .35rem;
@@ -3749,11 +3774,15 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
 }
 @media (max-width: 380px) and (orientation: portrait) {
   .android-app-shell .lineage-purchase-products {
-    flex-basis: 34%;
-    height: 34%;
+    flex-basis: 28%;
+    height: 28%;
+    min-height: 6.75rem;
+  }
+  .android-app-shell .lineage-purchase-meta {
+    max-height: 36%;
   }
   .android-app-shell .lineage-purchase-meta > .grid.grid-cols-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .25rem;
   }
   .android-app-shell .lineage-purchase-meta > .grid.grid-cols-3 input,
@@ -3762,7 +3791,7 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     font-size: .68rem;
   }
   .android-app-shell .lineage-purchase-footer {
-    max-height: 52%;
+    max-height: 40%;
   }
 }
 @media (max-width: 767px) and (orientation: landscape) {
