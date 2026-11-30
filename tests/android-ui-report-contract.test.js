@@ -216,3 +216,55 @@ test('Android purchase editor and inventory actions fit compact viewports', () =
   assert.ok(posSearchStart >= 0, 'POS search input ref is missing');
   assert.doesNotMatch(pos.slice(posSearchStart - 300, posSearchStart + 500), /autoFocus/);
 });
+
+
+test('LineageOS 24 Android bottom navigation uses the theme surface and tonal active indicator', () => {
+  const css = read('../src/index.css');
+  assert.match(css, /body\.theme-lineageos24 \.android-app-shell \.android-bottom-nav\s*\{[\s\S]*?background: #f7f2fa !important/);
+  assert.match(css, /\.android-bottom-nav > a\[aria-current="page"\][\s\S]*?background: #eaddff !important/);
+  assert.doesNotMatch(css.slice(css.lastIndexOf('Final Android LineageOS 24 layout')), /background: #e8eef5/);
+});
+
+test('LineageOS 24 Android inventory actions are constrained to a two-column in-viewport grid', () => {
+  const css = read('../src/index.css');
+  const inventory = read('../src/pages/Inventory.tsx');
+  assert.match(inventory, /className="lineage-inventory-header"/);
+  assert.match(css, /\.android-app-shell \.lineage-inventory-header \.lineage-page-header__actions\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
+  assert.match(css, /\.android-app-shell \.lineage-inventory-header \.lineage-page-header__actions > button,[\s\S]*?max-width: 100% !important/);
+  assert.match(css, /\.android-app-shell \.lineage-inventory-page\s*\{[\s\S]*?overflow-x: hidden/);
+});
+
+test('sales and purchase receipt quantities and amounts remain inside preview paper', () => {
+  const sales = read('../src/components/Receipt.tsx');
+  const purchase = read('../src/components/PurchaseReceipt.tsx');
+  const pos = read('../src/pages/POS.tsx');
+  const purchases = read('../src/pages/Purchases.tsx');
+  const css = read('../src/index.css');
+  assert.match(sales, /<col style=\{\{ width: '18%' \}\}/);
+  assert.match(purchase, /<col style=\{\{ width: '18%' \}\}/);
+  assert.match(pos, /lineage-receipt-preview[\s\S]*overflow-x-hidden/);
+  assert.match(purchases, /lineage-purchase-receipt-preview[\s\S]*overflow-x-hidden/);
+  assert.match(css, /\.lineage-receipt-paper \.lineage-receipt-document table,[\s\S]*?table-layout: fixed !important/);
+  assert.match(css, /\.lineage-purchase-receipt-preview \.lineage-purchase-receipt-document table/);
+  assert.match(css, /\.lineage-receipt-document th:nth-child\(3\)/);
+});
+
+test('desktop reports expose the same PDF and CSV export entry point as Android', () => {
+  const reports = read('../src/pages/Reports.tsx');
+  const exporter = read('../src/utils/reportExport.ts');
+  assert.match(reports, /activeMainTab !== 'financial' && \(/);
+  assert.doesNotMatch(reports, /isAndroidApp && activeMainTab !== 'financial'/);
+  assert.match(exporter, /URL\.createObjectURL/);
+  assert.match(exporter, /frame\.contentWindow\?\.print\(\)/);
+  assert.match(exporter, /Capacitor\.isNativePlatform\(\)/);
+});
+
+test('Windows packaging workflow builds and uploads the x64 installer from the packaging branch', () => {
+  const workflow = read('../.github/workflows/build-windows.yml');
+  assert.match(workflow, /runs-on: windows-2022/);
+  assert.match(workflow, /npm run package:win/);
+  assert.match(workflow, /npm run test:unit/);
+  assert.match(workflow, /npm run lint/);
+  assert.match(workflow, /name: smartpos-windows-x64/);
+  assert.match(workflow, /release\/\*\.exe/);
+});
