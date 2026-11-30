@@ -705,7 +705,7 @@ export default function POS() {
               placeholder="ابحث بالاسم أو امسح الباركود..."
               defaultValue={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              autoFocus={storeSettings.posScannerType === 'usb'}
+              
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
