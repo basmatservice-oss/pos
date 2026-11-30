@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const read = (path) => readFile(new URL(path, import.meta.url), 'utf8').then((source) => source.replace(/\\r\\n/g, '\\n'));
+const read = (path) => readFile(new URL(path, import.meta.url), 'utf8').then((source) => source.replace(/\r\n/g, '\n'));
 
 test('Android startup uses the verified SQLite snapshot and only imports legacy IndexedDB when needed', async () => {
   const source = await read('../src/main.tsx');
