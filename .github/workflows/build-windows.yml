@@ -66,22 +66,3 @@ jobs:
             release/*.blockmap
           if-no-files-found: error
           retention-days: 30
- } | ForEach-Object { $_.FullName }
-          if (-not $testFiles) { throw 'No unit test files were found' }
-          node --import tsx --test $testFiles
-
-      - name: Validate TypeScript
-        run: npm run lint
-
-      - name: Build Windows x64 installer
-        run: npm run package:win
-
-      - name: Upload Windows installer
-        uses: actions/upload-artifact@v4
-        with:
-          name: smartpos-windows-x64
-          path: |
-            release/*.exe
-            release/*.blockmap
-          if-no-files-found: error
-          retention-days: 30
