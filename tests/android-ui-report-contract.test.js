@@ -263,7 +263,7 @@ test('Windows packaging workflow builds and uploads the x64 installer from the p
   const workflow = read('../.github/workflows/build-windows.yml');
   assert.match(workflow, /runs-on: windows-2022/);
   assert.match(workflow, /npm run package:win/);
-  assert.match(workflow, /npm run test:unit/);
+  assert.match(workflow, /node --import tsx --test \$testFiles/);
   assert.match(workflow, /npm run lint/);
   assert.match(workflow, /name: smartpos-windows-x64/);
   assert.match(workflow, /release\/\*\.exe/);
