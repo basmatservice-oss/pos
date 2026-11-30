@@ -68,6 +68,11 @@ export const Receipt = forwardRef<HTMLDivElement, ReceiptProps>(
 
         {/* Items Table */}
         <table className="w-full mb-4 border-collapse text-sm">
+          <colgroup>
+            <col style={{ width: '52%' }} />
+            <col style={{ width: '18%' }} />
+            <col style={{ width: '30%' }} />
+          </colgroup>
           <thead>
             <tr className="border-b-2 border-black border-dashed">
               <th className="text-right py-2 font-bold w-1/2">الصنف</th>
