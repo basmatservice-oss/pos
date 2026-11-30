@@ -10,6 +10,12 @@ on:
       - packaging/capacitor-electron22-win7-android8
     paths:
       - '.github/workflows/build-release.yml'
+      - 'src/index.css'
+      - 'src/pages/Purchases.tsx'
+      - 'src/pages/Inventory.tsx'
+      - 'src/pages/POS.tsx'
+      - 'src/components/LineagePageHeader.tsx'
+      - 'tests/android-ui-report-contract.test.js'
 
 permissions:
   contents: read
