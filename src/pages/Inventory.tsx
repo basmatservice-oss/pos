@@ -801,6 +801,7 @@ export default function Inventory() {
   return (
     <div className="lineage-page lineage-inventory-page flex h-full min-h-0 min-w-0 flex-col overflow-y-auto bg-[var(--app-bg)] p-3 sm:p-6" dir="rtl">
       <LineagePageHeader
+        className="lineage-inventory-header"
         title="إدارة المخزون"
         description="إدارة المنتجات، التصنيفات، والأسعار"
         icon={<Package className="w-5 h-5" />}
@@ -890,7 +891,7 @@ export default function Inventory() {
               ref={mainSearchInputRef}
               defaultValue={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              autoFocus={storeSettings.inventoryScannerType === 'usb'}
+              
               className="block w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               placeholder="بحث برقم الباركود أو اسم المنتج..."
             />
