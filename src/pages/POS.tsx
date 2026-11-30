@@ -1646,7 +1646,7 @@ export default function POS() {
               </button>
             </div>
 
-            <div className="lineage-receipt-preview flex-1 overflow-y-auto p-4 bg-slate-100 flex justify-center custom-scrollbar">
+            <div className="lineage-receipt-preview flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden p-3 sm:p-4 bg-slate-100 flex justify-center custom-scrollbar">
               <div className="lineage-receipt-paper bg-white border border-slate-200">
                 <ReceiptComponent
                   ref={receiptRef}
