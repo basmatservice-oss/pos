@@ -1206,7 +1206,7 @@ export default function Purchases() {
                 </button>
               </div>
             </div>
-            <div className="p-4 overflow-y-auto custom-scrollbar">
+            <div className="lineage-purchase-receipt-preview min-h-0 min-w-0 w-full p-3 sm:p-4 overflow-y-auto overflow-x-hidden custom-scrollbar">
               <PurchaseReceipt
                 ref={printRef}
                 purchase={previewPurchase.purchase}
