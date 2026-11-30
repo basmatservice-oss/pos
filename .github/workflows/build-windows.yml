@@ -45,6 +45,7 @@ jobs:
         run: npm rebuild better-sqlite3
 
       - name: Run unit tests
+        shell: bash
         run: npm run test:unit
 
       - name: Validate TypeScript
