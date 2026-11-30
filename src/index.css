@@ -3822,9 +3822,6 @@ body.theme-lineageos24 .android-app-shell .lineage-purchase-cart {
   color: var(--md-on-surface, #1d1b20);
   border-color: var(--md-outline-variant, #cac4d0);
 }
-body.theme-lineageos24 .android-app-shell .lineage-purchase-editor-page .text-white:not(button):not(.bg-indigo-600):not(.bg-emerald-600) {
-  color: var(--md-on-surface, #1d1b20) !important;
-}
 body.theme-lineageos24 .android-app-shell .lineage-purchase-editor-page .text-slate-900,
 body.theme-lineageos24 .android-app-shell .lineage-purchase-editor-page .text-slate-800,
 body.theme-lineageos24 .android-app-shell .lineage-purchase-editor-page .text-slate-700,
