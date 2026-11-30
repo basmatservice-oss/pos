@@ -1,0 +1,63 @@
+name: Build Smart POS Windows Package
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - packaging/capacitor-electron22-win7-android8
+    paths:
+      - 'src/**'
+      - 'electron/**'
+      - 'server.ts'
+      - 'drizzle/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.*'
+      - 'tsconfig*.json'
+      - '.github/workflows/build-windows.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pos-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows 7-11 x64 installer
+    runs-on: windows-2022
+    steps:
+      - name: Checkout packaging branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Rebuild SQLite native dependency
+        run: npm rebuild better-sqlite3
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Validate TypeScript
+        run: npm run lint
+
+      - name: Build Windows x64 installer
+        run: npm run package:win
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: smartpos-windows-x64
+          path: |
+            release/*.exe
+            release/*.blockmap
+          if-no-files-found: error
+          retention-days: 30
