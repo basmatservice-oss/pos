@@ -3642,6 +3642,14 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .android-app-shell .lineage-inventory-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+.android-app-shell .lineage-inventory-header .lineage-page-header__identity {
+  width: 100%;
   min-width: 0;
 }
 .android-app-shell .lineage-inventory-header .lineage-page-header__actions {
