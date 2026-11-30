@@ -551,8 +551,8 @@ export default function Purchases() {
     return (
       <div className="lineage-page lineage-purchase-editor-page flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--app-bg)] lg:flex-row" dir="rtl">
         {/* Left Side: Products Selection */}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-3 sm:p-6">
-          <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3 sm:mb-6 sm:gap-4">
+        <div className="lineage-purchase-products flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-3 sm:p-6">
+          <div className="lineage-purchase-toolbar mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3 sm:mb-6 sm:gap-4">
             <div className="flex items-center gap-3">
               <button
                 onClick={resetForm}
@@ -605,8 +605,8 @@ export default function Purchases() {
         </div>
 
         {/* Right Side: Cart, Supplier, FX & Landed Costs */}
-        <div className="flex h-[44dvh] max-h-[50dvh] w-full min-h-0 shrink-0 flex-col border-t border-slate-200 bg-white lg:h-auto lg:max-h-none lg:w-[430px] lg:border-r lg:border-t-0">
-          <div className="p-4 border-b border-slate-200 space-y-2.5">
+        <div className="lineage-purchase-cart flex h-[44dvh] max-h-[50dvh] w-full min-h-0 shrink-0 flex-col border-t border-slate-200 bg-white lg:h-auto lg:max-h-none lg:w-[430px] lg:border-r lg:border-t-0">
+          <div className="lineage-purchase-meta shrink-0 p-4 border-b border-slate-200 space-y-2.5">
             <h3 className="font-bold text-slate-900 flex items-center gap-2 text-sm">
               <Truck className="w-4 h-4 text-indigo-600" />
               بيانات المورد والفاتورة والعملة
@@ -675,7 +675,7 @@ export default function Purchases() {
             )}
           </div>
 
-          <div className="flex-1 overflow-y-auto p-3.5 custom-scrollbar">
+          <div className="lineage-purchase-cart-items min-h-0 flex-1 overflow-y-auto overscroll-contain p-3.5 custom-scrollbar">
             {cart.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-slate-400">
                 <ShoppingCart className="w-10 h-10 mb-2 opacity-30" />
@@ -781,7 +781,7 @@ export default function Purchases() {
             )}
           </div>
 
-          <div className="p-4 bg-slate-50 border-t border-slate-200 space-y-2.5">
+          <div className="lineage-purchase-footer shrink-0 p-4 bg-slate-50 border-t border-slate-200 space-y-2.5">
             {/* Extra Landed Costs */}
             <div className="grid grid-cols-3 gap-1.5 text-[11px]">
               <div>
