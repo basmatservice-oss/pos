@@ -205,8 +205,14 @@ test('Android purchase editor and inventory actions fit compact viewports', () =
   assert.match(css, /@media \(max-width: 767px\) and \(orientation: portrait\)/);
   assert.match(css, /@media \(max-width: 767px\) and \(orientation: landscape\)/);
   assert.match(css, /lineage-inventory-header \.lineage-page-header__actions/);
+  assert.match(css, /lineage-purchase-meta[\s\S]*max-height: 34%/);
+  assert.match(css, /lineage-purchase-cart-items[\s\S]*min-height: 4\.25rem/);
+  assert.match(css, /lineage-purchase-footer[\s\S]*max-height: 42%/);
   assert.match(inventory, /className="lineage-inventory-header"/);
-  assert.doesNotMatch(inventory, /autoFocus=\{storeSettings\.inventoryScannerType/);
+  const inventorySearch = inventory.slice(inventory.indexOf('placeholder="بحث بالاسم أو الباركود'), inventory.indexOf('placeholder="بحث بالاسم أو الباركود') + 700);
+  assert.doesNotMatch(inventorySearch, /autoFocus/);
   const pos = read('../src/pages/POS.tsx');
-  assert.doesNotMatch(pos, /autoFocus=\{storeSettings\.posScannerType/);
+  const posSearchStart = pos.indexOf('ref={searchInputRef}');
+  assert.ok(posSearchStart >= 0, 'POS search input ref is missing');
+  assert.doesNotMatch(pos.slice(posSearchStart - 300, posSearchStart + 500), /autoFocus/);
 });
