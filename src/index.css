@@ -3832,3 +3832,57 @@ body.theme-lineageos24 .android-app-shell .lineage-inventory-page .text-gray-700
 body.theme-lineageos24 .android-app-shell .lineage-inventory-page .text-gray-600 {
   color: var(--md-on-surface, #1d1b20) !important;
 }
+
+
+/* LineageOS 24 Android app chrome: stronger hierarchy and accessible navigation. */
+body.theme-lineageos24 .android-app-shell .lineage-app-topbar {
+  background: #26364a !important;
+  border-color: #35485f !important;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgb(15 23 42 / 12%);
+}
+body.theme-lineageos24 .android-app-shell .lineage-app-topbar p {
+  color: #ffffff !important;
+}
+body.theme-lineageos24 .android-app-shell .lineage-app-topbar p + p {
+  color: #d5deea !important;
+}
+body.theme-lineageos24 .android-app-shell .lineage-app-topbar button {
+  background: rgb(255 255 255 / 14%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgb(255 255 255 / 18%);
+}
+body.theme-lineageos24 .android-app-shell .android-bottom-nav {
+  box-sizing: border-box;
+  min-height: calc(4.35rem + env(safe-area-inset-bottom));
+  padding-top: .45rem;
+  padding-bottom: calc(.45rem + env(safe-area-inset-bottom));
+  background: #e8eef5 !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 -5px 18px rgb(38 54 74 / 8%);
+}
+body.theme-lineageos24 .android-app-shell .android-bottom-nav a {
+  min-width: 0;
+  min-height: 3.15rem;
+  color: #526174 !important;
+  border-radius: 1rem;
+}
+body.theme-lineageos24 .android-app-shell .android-bottom-nav a[aria-current="page"] {
+  color: #244f83 !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 4px rgb(38 54 74 / 12%);
+}
+body.theme-lineageos24 .android-app-shell .android-bottom-nav a svg {
+  color: currentColor;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  body.theme-lineageos24 .android-app-shell .android-bottom-nav {
+    min-height: calc(3.2rem + env(safe-area-inset-bottom));
+    padding-top: .25rem;
+    padding-bottom: calc(.25rem + env(safe-area-inset-bottom));
+  }
+  body.theme-lineageos24 .android-app-shell .android-bottom-nav a {
+    min-height: 2.65rem;
+    gap: .2rem;
+  }
+}
