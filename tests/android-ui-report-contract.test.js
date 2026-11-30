@@ -190,3 +190,23 @@ test('each financial report subtab selects its own export title and exports only
   assert.match(financial, /data-report-section data-report-period/);
   assert.match(financial, /title=\{\(\{/);
 });
+
+
+test('Android purchase editor and inventory actions fit compact viewports', () => {
+  const css = read('../src/index.css');
+  const purchases = read('../src/pages/Purchases.tsx');
+  const inventory = read('../src/pages/Inventory.tsx');
+  assert.match(purchases, /lineage-purchase-products/);
+  assert.match(purchases, /lineage-purchase-cart/);
+  assert.match(purchases, /lineage-purchase-meta/);
+  assert.match(purchases, /lineage-purchase-cart-items/);
+  assert.match(purchases, /lineage-purchase-footer/);
+  assert.match(css, /\.android-app-shell \.lineage-purchase-editor-page/);
+  assert.match(css, /@media \(max-width: 767px\) and \(orientation: portrait\)/);
+  assert.match(css, /@media \(max-width: 767px\) and \(orientation: landscape\)/);
+  assert.match(css, /lineage-inventory-header \.lineage-page-header__actions/);
+  assert.match(inventory, /className="lineage-inventory-header"/);
+  assert.doesNotMatch(inventory, /autoFocus=\{storeSettings\.inventoryScannerType/);
+  const pos = read('../src/pages/POS.tsx');
+  assert.doesNotMatch(pos, /autoFocus=\{storeSettings\.posScannerType/);
+});
