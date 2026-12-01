@@ -539,6 +539,7 @@ html[data-app-theme="lineageos24"][data-color-mode="dark"] body.theme-lineageos2
     --text-main: #e6e0e9;
     background-color: var(--md-surface) !important;
     color: var(--md-on-surface) !important;
+    color-scheme: dark;
   }
   html[data-app-theme="lineageos24"][data-color-mode="system"] body.theme-lineageos24 .bg-white {
     background-color: var(--md-surface-container) !important;
@@ -812,9 +813,6 @@ html[data-app-theme="lineageos24"][data-color-mode="dark"] body.theme-lineageos2
   color: var(--md-on-surface-variant) !important;
 }
 @media (prefers-color-scheme: dark) {
-  html[data-app-theme="lineageos24"][data-color-mode="system"] body.theme-lineageos24 {
-    color-scheme: dark;
-  }
   html[data-app-theme="lineageos24"][data-color-mode="system"] body.theme-lineageos24 .text-slate-950,
   html[data-app-theme="lineageos24"][data-color-mode="system"] body.theme-lineageos24 .text-slate-900,
   html[data-app-theme="lineageos24"][data-color-mode="system"] body.theme-lineageos24 .text-slate-800,
