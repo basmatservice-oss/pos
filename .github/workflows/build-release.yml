@@ -16,6 +16,7 @@ on:
       - 'src/pages/POS.tsx'
       - 'src/components/LineagePageHeader.tsx'
       - 'tests/android-ui-report-contract.test.js'
+      - '.github/workflows/android-emulator-visual.yml'
 
 permissions:
   contents: read
