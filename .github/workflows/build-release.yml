@@ -165,6 +165,10 @@ jobs:
     needs: build-android
     runs-on: ubuntu-22.04
     timeout-minutes: 35
+    # GitHub-hosted Linux runners do not expose a hardware CPU accelerator.
+    # Android Emulator requires this opt-in to boot with TCG software CPU emulation.
+    env:
+      ANDROID_I_WANT_MY_TCG: yes
     steps:
       - name: Download APK from this build
         uses: actions/download-artifact@v4
