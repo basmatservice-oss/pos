@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const themes = ['modern', 'classic', 'brutalist', 'glassmorphism', 'playful', 'lineageos24'];
@@ -38,12 +38,12 @@ async function seedVisualSession(page) {
     await db.employees.put({
       id: 1, name: 'Visual Test Administrator', username: 'visual-admin',
       role: 'admin', status: 'active', phone: '', salary: 0,
-      joinDate: now, createdAt: now, updatedAt: now, deviceType: 'desktop',
+      joinDate: now, createdAt: now, updatedAt: now, deviceType: 'mobile',
       syncStatus: 'synced', permissions: [],
     });
     localStorage.setItem('user', JSON.stringify({
       id: 1, name: 'Visual Test Administrator', username: 'visual-admin',
-      role: 'admin', deviceType: 'desktop', permissions: [],
+      role: 'admin', deviceType: 'mobile', permissions: [],
     }));
     localStorage.setItem('pos_auth_token', 'playwright-visual-test-session');
   });
@@ -72,6 +72,16 @@ async function inspectViewport(page) {
         return style.display !== 'none' && style.visibility !== 'hidden' &&
           Number(style.opacity || 1) > 0 && rect.width > 0 && rect.height > 0;
       });
+    const scrollContainers = [...document.querySelectorAll('*')].filter((element) => {
+      const style = getComputedStyle(element);
+      return /(auto|scroll)/.test(style.overflowY) &&
+        element.clientHeight > 0 && element.scrollHeight > element.clientHeight + 8;
+    }).map((element) => ({
+      tag: element.tagName.toLowerCase(),
+      className: typeof element.className === 'string' ? element.className.slice(0, 100) : '',
+      clientHeight: element.clientHeight,
+      scrollHeight: element.scrollHeight,
+    }));
     const horizontallyClipped = visibleControls
       .map((element) => {
         const rect = element.getBoundingClientRect();
@@ -89,11 +99,14 @@ async function inspectViewport(page) {
       visibleControlCount: visibleControls.length,
       textLength: body.innerText.trim().length,
       pageHeight: Math.max(html.scrollHeight, body.scrollHeight),
+      scrollContainers,
+      rootCanScroll: html.scrollHeight > height + 8 &&
+        !['hidden', 'clip'].includes(getComputedStyle(html).overflowY),
     };
   });
 }
 
-test('responsive visual matrix: all routed screens × six themes × seven Android-oriented viewports', async ({ browser }, testInfo) => {
+test('responsive browser visual matrix: all routed screens × six themes × seven narrow/landscape/tablet viewports', async ({ browser }, testInfo) => {
   test.setTimeout(55 * 60 * 1000);
   const outputRoot = join(testInfo.outputDir, 'visual-matrix');
   const issues = [];
@@ -140,6 +153,10 @@ test('responsive visual matrix: all routed screens × six themes × seven Androi
         if (metrics.horizontalControlOverflow.length) {
           issues.push({ viewport: viewport.name, theme, route, type: 'clipped-controls', controls: metrics.horizontalControlOverflow });
         }
+        if (metrics.pageHeight > viewport.height + 8 &&
+            metrics.scrollContainers.length === 0 && !metrics.rootCanScroll) {
+          issues.push({ viewport: viewport.name, theme, route, type: 'unscrollable-overflow', metrics });
+        }
       }
     }
     await context.close();
@@ -147,13 +164,16 @@ test('responsive visual matrix: all routed screens × six themes × seven Androi
 
   const reportPath = join(outputRoot, 'layout-issues.json');
   mkdirSync(outputRoot, { recursive: true });
+  const report = { testedRoutes: routes, themes, viewports, issues, pageErrors };
+  writeFileSync(reportPath, JSON.stringify(report, null, 2));
   await testInfo.attach('layout-issues', {
-    body: Buffer.from(JSON.stringify({ testedRoutes: routes, themes, viewports, issues, pageErrors }, null, 2)),
+    body: Buffer.from(JSON.stringify(report, null, 2)),
     contentType: 'application/json',
   });
   expect(pageErrors, 'Uncaught browser errors during visual navigation').toEqual([]);
   expect(issues.filter((issue) => issue.type === 'empty-screen'), 'Screens that rendered no meaningful content').toEqual([]);
   expect(issues.filter((issue) => issue.type === 'horizontal-document-overflow'), 'Unexpected document-level horizontal overflow').toEqual([]);
+  expect(issues.filter((issue) => issue.type === 'unscrollable-overflow'), 'Content extending beyond the viewport without a scrollable container').toEqual([]);
   // Control clipping is retained in the report for review because off-canvas menus and
   // intentionally clipped decorative elements can be legitimate in some screen states.
   void reportPath;
