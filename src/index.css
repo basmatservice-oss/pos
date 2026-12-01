@@ -4051,6 +4051,20 @@ body.theme-lineageos24 .android-app-shell .android-bottom-nav > a svg {
 /* Android dashboard shortcuts: wrap into a compact grid on narrow portrait screens.
    Keep this limited to the five non-Lineage themes; desktop and LineageOS stay unchanged. */
 @media (max-width: 767px) and (orientation: portrait) {
+  body:not(.theme-lineageos24) .android-app-shell .lineage-dashboard-page > .lineage-page-heading {
+    box-sizing: border-box;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100%;
+    min-width: 0;
+  }
+  body:not(.theme-lineageos24) .android-app-shell .lineage-dashboard-page > .lineage-page-heading > div:first-child {
+    min-width: 0;
+    width: 100%;
+  }
+  body:not(.theme-lineageos24) .android-app-shell .lineage-dashboard-page > .lineage-page-heading > .lineage-dashboard-quick-actions {
+    width: 100%;
+  }
   body:not(.theme-lineageos24) .android-app-shell .lineage-dashboard-quick-actions {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
