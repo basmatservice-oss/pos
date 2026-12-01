@@ -1,0 +1,191 @@
+import { test, expect } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const themes = ['modern', 'classic', 'brutalist', 'glassmorphism', 'playful', 'lineageos24'];
+const viewports = [
+  { name: '320x640', width: 320, height: 640, isMobile: true },
+  { name: '360x740', width: 360, height: 740, isMobile: true },
+  { name: '390x844', width: 390, height: 844, isMobile: true },
+  { name: '430x932', width: 430, height: 932, isMobile: true },
+  { name: 'short-390x640', width: 390, height: 640, isMobile: true },
+  { name: 'landscape-740x360', width: 740, height: 360, isMobile: true },
+  { name: 'tablet-820x1180', width: 820, height: 1180, isMobile: false },
+];
+
+const routes = [
+  '/', '/apps', '/pos', '/returns', '/inventory', '/stocktaking',
+  '/purchases', '/customers', '/suppliers', '/employees', '/attendance',
+  '/payroll', '/offers', '/branches', '/mobile-sales', '/shifts',
+  '/expenses', '/reports', '/settings', '/sync-status',
+];
+
+async function seedVisualSession(page) {
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelector('#root')?.children.length > 0);
+  await page.evaluate(async () => {
+    const { db } = await import('/src/db/db.ts');
+    await db.open();
+    const now = new Date().toISOString();
+    await db.settings.clear();
+    await db.settings.bulkPut([
+      { key: 'deviceRole', value: 'standalone', syncStatus: 'synced', updatedAt: now },
+      { key: 'businessType', value: 'supermarket', syncStatus: 'synced', updatedAt: now },
+      { key: 'themeName', value: 'modern', syncStatus: 'synced', updatedAt: now },
+      { key: 'appearanceMode', value: 'light', syncStatus: 'synced', updatedAt: now },
+    ]);
+    await db.employees.clear();
+    await db.employees.put({
+      id: 1, name: 'Visual Test Administrator', username: 'visual-admin',
+      role: 'admin', status: 'active', phone: '', salary: 0,
+      joinDate: now, createdAt: now, updatedAt: now, deviceType: 'desktop',
+      syncStatus: 'synced', permissions: [],
+    });
+    localStorage.setItem('user', JSON.stringify({
+      id: 1, name: 'Visual Test Administrator', username: 'visual-admin',
+      role: 'admin', deviceType: 'desktop', permissions: [],
+    }));
+    localStorage.setItem('pos_auth_token', 'playwright-visual-test-session');
+  });
+  await page.reload();
+  await page.waitForFunction(() => document.body.classList.contains('theme-modern'), null, { timeout: 30000 });
+}
+
+async function applyTheme(page, theme) {
+  await page.evaluate(async (name) => {
+    const { db } = await import('/src/db/db.ts');
+    await db.settings.where('key').equals('themeName').modify({ value: name });
+  }, theme);
+  await page.waitForFunction((name) => document.body.classList.contains('theme-' + name), theme, { timeout: 10000 });
+}
+
+async function inspectViewport(page) {
+  return page.evaluate(() => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const html = document.documentElement;
+    const body = document.body;
+    const visibleControls = [...document.querySelectorAll('button, a, input, select, textarea, [role="button"]')]
+      .filter((element) => {
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return style.display !== 'none' && style.visibility !== 'hidden' &&
+          Number(style.opacity || 1) > 0 && rect.width > 0 && rect.height > 0;
+      });
+    const horizontallyClipped = visibleControls
+      .map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          label: (element.getAttribute('aria-label') || element.textContent || element.tagName).trim().slice(0, 80),
+          left: Math.round(rect.left), right: Math.round(rect.right),
+        };
+      })
+      .filter((item) => item.left < -1 || item.right > width + 1);
+    return {
+      viewport: { width, height },
+      documentWidth: Math.max(html.scrollWidth, body.scrollWidth),
+      horizontalDocumentOverflow: Math.max(html.scrollWidth, body.scrollWidth) > width + 1,
+      horizontalControlOverflow: horizontallyClipped,
+      visibleControlCount: visibleControls.length,
+      textLength: body.innerText.trim().length,
+      pageHeight: Math.max(html.scrollHeight, body.scrollHeight),
+    };
+  });
+}
+
+test('responsive visual matrix: all routed screens × six themes × seven Android-oriented viewports', async ({ browser }, testInfo) => {
+  test.setTimeout(55 * 60 * 1000);
+  const outputRoot = join(testInfo.outputDir, 'visual-matrix');
+  const issues = [];
+  let pageErrors = [];
+
+  for (const viewport of viewports) {
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      isMobile: viewport.isMobile,
+      hasTouch: viewport.isMobile,
+      deviceScaleFactor: 1,
+      reducedMotion: 'reduce',
+    });
+    const page = await context.newPage();
+    page.on('pageerror', (error) => pageErrors.push({ viewport: viewport.name, message: error.message }));
+
+    await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+    await page.route('https://fonts.gstatic.com/**', (route) => route.abort());
+    await seedVisualSession(page);
+
+    for (const theme of themes) {
+      await applyTheme(page, theme);
+      for (const route of routes) {
+        const url = new URL(route, testInfo.project.use.baseURL).toString();
+        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(180);
+        const slug = route === '/' ? 'dashboard' : route.slice(1).replaceAll('/', '_');
+        const screenshotDir = join(outputRoot, viewport.name, theme);
+        mkdirSync(screenshotDir, { recursive: true });
+        await page.screenshot({
+          path: join(screenshotDir, slug + '.png'),
+          fullPage: true,
+          animations: 'disabled',
+          timeout: 15000,
+        });
+
+        const metrics = await inspectViewport(page);
+        if (metrics.textLength < 8) {
+          issues.push({ viewport: viewport.name, theme, route, type: 'empty-screen', metrics });
+        }
+        if (metrics.horizontalDocumentOverflow) {
+          issues.push({ viewport: viewport.name, theme, route, type: 'horizontal-document-overflow', metrics });
+        }
+        if (metrics.horizontalControlOverflow.length) {
+          issues.push({ viewport: viewport.name, theme, route, type: 'clipped-controls', controls: metrics.horizontalControlOverflow });
+        }
+      }
+    }
+    await context.close();
+  }
+
+  const reportPath = join(outputRoot, 'layout-issues.json');
+  mkdirSync(outputRoot, { recursive: true });
+  await testInfo.attach('layout-issues', {
+    body: Buffer.from(JSON.stringify({ testedRoutes: routes, themes, viewports, issues, pageErrors }, null, 2)),
+    contentType: 'application/json',
+  });
+  expect(pageErrors, 'Uncaught browser errors during visual navigation').toEqual([]);
+  expect(issues.filter((issue) => issue.type === 'empty-screen'), 'Screens that rendered no meaningful content').toEqual([]);
+  expect(issues.filter((issue) => issue.type === 'horizontal-document-overflow'), 'Unexpected document-level horizontal overflow').toEqual([]);
+  // Control clipping is retained in the report for review because off-canvas menus and
+  // intentionally clipped decorative elements can be legitimate in some screen states.
+  void reportPath;
+});
+
+test('login and first-run onboarding render at compact phone size', async ({ browser }, testInfo) => {
+  const context = await browser.newContext({
+    viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true,
+  });
+  const page = await context.newPage();
+  await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+  await page.route('https://fonts.gstatic.com/**', (route) => route.abort());
+  await seedVisualSession(page);
+
+  await page.evaluate(() => {
+    localStorage.removeItem('user');
+    localStorage.removeItem('pos_auth_token');
+  });
+  await page.reload();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: testInfo.outputPath('login-320x640.png'), fullPage: true });
+  expect((await page.locator('body').innerText()).length).toBeGreaterThan(20);
+
+  await page.evaluate(async () => {
+    const { db } = await import('/src/db/db.ts');
+    await db.settings.clear();
+    localStorage.removeItem('user');
+    localStorage.removeItem('pos_auth_token');
+  });
+  await page.reload();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: testInfo.outputPath('onboarding-320x640.png'), fullPage: true });
+  expect((await page.locator('body').innerText()).length).toBeGreaterThan(20);
+  await context.close();
+});
