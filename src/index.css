@@ -4046,3 +4046,142 @@ body.theme-lineageos24 .android-app-shell .android-bottom-nav > a svg {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+
+/* Android dashboard shortcuts: wrap into a compact grid on narrow portrait screens.
+   Keep this limited to the five non-Lineage themes; desktop and LineageOS stay unchanged. */
+@media (max-width: 767px) and (orientation: portrait) {
+  body:not(.theme-lineageos24) .android-app-shell .lineage-dashboard-quick-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    gap: .5rem;
+  }
+  body:not(.theme-lineageos24) .android-app-shell .lineage-dashboard-quick-actions > a {
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 2.85rem;
+    padding: .5rem .4rem;
+    gap: .35rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  body:not(.theme-lineageos24) .android-app-shell .lineage-dashboard-quick-actions > a svg {
+    flex: 0 0 auto;
+  }
+}
+
+/* LineageOS inventory header: enforce normal document flow in portrait and landscape.
+   The older theme-wide header flex rules and repeated inventory rules could leave the
+   action row sized independently from the tab row. These scoped rules prevent overlap. */
+body.theme-lineageos24 .android-app-shell .lineage-inventory-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+body.theme-lineageos24 .android-app-shell .lineage-inventory-header {
+  position: relative !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+  gap: .75rem !important;
+  margin-bottom: 1rem !important;
+}
+body.theme-lineageos24 .android-app-shell .lineage-inventory-header .lineage-page-header__identity,
+body.theme-lineageos24 .android-app-shell .lineage-inventory-header .lineage-page-header__actions {
+  position: static !important;
+  float: none !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+body.theme-lineageos24 .android-app-shell .lineage-inventory-header .lineage-page-header__actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  gap: .5rem !important;
+}
+body.theme-lineageos24 .android-app-shell .lineage-inventory-header .lineage-page-header__actions > button,
+body.theme-lineageos24 .android-app-shell .lineage-inventory-header .lineage-page-header__actions > label {
+  box-sizing: border-box !important;
+  display: flex !important;
+  position: static !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 2.9rem !important;
+  margin: 0 !important;
+  padding: .45rem .3rem !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .3rem !important;
+  white-space: normal !important;
+  text-align: center !important;
+  line-height: 1.25 !important;
+  font-size: clamp(.66rem, 2.5vw, .8rem) !important;
+  overflow-wrap: anywhere !important;
+}
+body.theme-lineageos24 .android-app-shell .lineage-inventory-page > .mb-4.flex {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-top: 0 !important;
+  clear: both !important;
+  z-index: 0 !important;
+}
+body.theme-lineageos24 .android-app-shell .lineage-inventory-page > .mb-4.flex > button {
+  box-sizing: border-box;
+  min-width: 0 !important;
+  width: 100%;
+  justify-content: center;
+}
+@media (max-width: 380px) {
+  body.theme-lineageos24 .android-app-shell .lineage-inventory-header .lineage-page-header__actions {
+    gap: .35rem !important;
+  }
+  body.theme-lineageos24 .android-app-shell .lineage-inventory-header .lineage-page-header__actions > button,
+  body.theme-lineageos24 .android-app-shell .lineage-inventory-header .lineage-page-header__actions > label {
+    padding-inline: .2rem !important;
+    font-size: .66rem !important;
+  }
+}
+@media (min-width: 600px) and (max-width: 900px) and (orientation: landscape) {
+  body.theme-lineageos24 .android-app-shell .lineage-inventory-header {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 1rem !important;
+  }
+  body.theme-lineageos24 .android-app-shell .lineage-inventory-header .lineage-page-header__identity {
+    flex: 0 1 13rem !important;
+    width: auto !important;
+  }
+  body.theme-lineageos24 .android-app-shell .lineage-inventory-header .lineage-page-header__actions {
+    flex: 1 1 0 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
