@@ -362,6 +362,7 @@ body.barcode-scanner-active .barcode-scanner-modal {
   --md-secondary: #625b71;
   --md-tertiary: #7d5260;
   --md-surface: #f7f2fa;
+  --md-surface-container-low: #f3eff7;
   --md-surface-container: #f0ecf4;
   --md-surface-container-high: #eae6ee;
   --md-on-surface: #1d1b20;
@@ -481,6 +482,7 @@ html[data-app-theme="lineageos24"][data-color-mode="dark"] body.theme-lineageos2
   --md-secondary: #ccc2dc;
   --md-tertiary: #efb8c8;
   --md-surface: #141218;
+  --md-surface-container-low: #1d1b22;
   --md-surface-container: #211f26;
   --md-surface-container-high: #2b2930;
   --md-on-surface: #e6e0e9;
@@ -524,6 +526,7 @@ html[data-app-theme="lineageos24"][data-color-mode="dark"] body.theme-lineageos2
     --md-secondary: #ccc2dc;
     --md-tertiary: #efb8c8;
     --md-surface: #141218;
+    --md-surface-container-low: #1d1b22;
     --md-surface-container: #211f26;
     --md-surface-container-high: #2b2930;
     --md-on-surface: #e6e0e9;
@@ -2112,11 +2115,7 @@ body.theme-lineageos24 .lineage-dialog-panel textarea {
   color: var(--md-on-surface);
   box-shadow: none;
 }
-body.theme-lineageos24 .lineage-dialog-panel input::placeholder,
-body.theme-lineageos24 .lineage-dialog-panel textarea::placeholder {
-  color: var(--md-on-surface-variant);
-  opacity: .78;
-}
+
 body.theme-lineageos24 .lineage-dialog-panel input:focus,
 body.theme-lineageos24 .lineage-dialog-panel select:focus,
 body.theme-lineageos24 .lineage-dialog-panel textarea:focus {
@@ -3277,7 +3276,6 @@ body.theme-lineageos24 .lineage-sales-report .recharts-tooltip-label {
     justify-content: center;
     padding: 0;
     overflow: hidden;
-    align-items: flex-end;
   }
   .android-app-shell .lineage-receipt-modal-panel {
     box-sizing: border-box;
