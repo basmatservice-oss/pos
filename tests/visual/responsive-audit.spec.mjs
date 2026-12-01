@@ -21,7 +21,7 @@ const routes = [
 ];
 
 async function seedVisualSession(page) {
-  await page.goto('/');
+  await page.goto('/?__posAndroidPreview=1');
   await page.waitForFunction(() => document.querySelector('#root')?.children.length > 0);
   await page.evaluate(async () => {
     const { db } = await import('/src/db/db.ts');
@@ -130,8 +130,9 @@ test('responsive browser visual matrix: all routed screens × six themes × seve
     for (const theme of themes) {
       await applyTheme(page, theme);
       for (const route of routes) {
-        const url = new URL(route, testInfo.project.use.baseURL).toString();
-        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        const url = new URL(route, testInfo.project.use.baseURL);
+        url.searchParams.set('__posAndroidPreview', '1');
+        await page.goto(url.toString(), { waitUntil: 'domcontentloaded' });
         await page.waitForTimeout(180);
         const slug = route === '/' ? 'dashboard' : route.slice(1).replaceAll('/', '_');
         const screenshotDir = join(outputRoot, viewport.name, theme);
