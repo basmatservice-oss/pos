@@ -1,4 +1,4 @@
-name: Playwright Android Responsive Visual Audit
+name: Playwright Browser Responsive Visual Audit
 
 on:
   workflow_dispatch:
@@ -47,7 +47,7 @@ jobs:
       - name: Build production web application
         run: npm run build
 
-      - name: Start Vite source server for isolated browser fixtures
+      - name: Start Vite source server for browser fixtures
         shell: bash
         run: |
           npx vite --host 127.0.0.1 --port 4173 --strictPort > /tmp/pos-vite.log 2>&1 &
@@ -62,7 +62,7 @@ jobs:
           cat /tmp/pos-vite.log
           exit 1
 
-      - name: Run responsive visual matrix
+      - name: Run responsive browser visual matrix
         env:
           CI: true
         run: npx playwright test --config=tests/visual/playwright.config.mjs
