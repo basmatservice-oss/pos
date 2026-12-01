@@ -1,0 +1,62 @@
+name: Playwright Android Responsive Visual Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - packaging/capacitor-electron22-win7-android8
+    paths:
+      - 'src/**'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tests/visual/**'
+      - '.github/workflows/android-visual-playwright.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pos-playwright-visual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual-audit:
+    name: Browser visual audit (screens, themes, viewports)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout packaging branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock @playwright/test@1.56.1
+          npx playwright install --with-deps chromium
+
+      - name: Build production web application
+        run: npm run build
+
+      - name: Run responsive visual matrix
+        env:
+          CI: true
+        run: npx playwright test --config=tests/visual/playwright.config.mjs
+
+      - name: Upload screenshots, traces, and layout findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pos-playwright-visual-audit
+          path: test-results/playwright/
+          if-no-files-found: warn
+          retention-days: 14
