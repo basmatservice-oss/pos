@@ -275,7 +275,10 @@ export default function Layout() {
   });
 
   const isMobileSalesPage = location.pathname === '/mobile-sales';
-  const isAndroidApp = isNativeAndroid();
+  const isAndroidApp = isNativeAndroid() || (
+    import.meta.env.DEV &&
+    new URLSearchParams(window.location.search).get('__posAndroidPreview') === '1'
+  );
   const isStandaloneAndroid = isAndroidApp && deviceRole !== 'client';
   const bottomNavItems = filteredNavItems.filter((item) => ['/', '/pos', '/apps', '/inventory', '/settings'].includes(item.to));
   const activeNavItem = filteredNavItems.find((item) => item.to === location.pathname) || filteredNavItems.find((item) => item.to === '/');
