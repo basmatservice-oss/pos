@@ -11,6 +11,7 @@ on:
     paths:
       - '.github/workflows/build-release.yml'
       - 'src/index.css'
+      - 'src/**/*.d.ts'
       - 'src/pages/Purchases.tsx'
       - 'src/pages/Inventory.tsx'
       - 'src/pages/POS.tsx'
