@@ -47,6 +47,21 @@ jobs:
       - name: Build production web application
         run: npm run build
 
+      - name: Start Vite source server for isolated browser fixtures
+        shell: bash
+        run: |
+          npx vite --host 127.0.0.1 --port 4173 --strictPort > /tmp/pos-vite.log 2>&1 &
+          echo $! > /tmp/pos-vite.pid
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then
+              echo "Vite test server is responding"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/pos-vite.log
+          exit 1
+
       - name: Run responsive visual matrix
         env:
           CI: true
