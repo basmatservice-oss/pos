@@ -658,7 +658,7 @@ const Settings: React.FC = () => {
     setVerifyingFile(filename);
     try {
       const res = await apiService.verifyBackup(filename);
-      if (res.valid) {
+      if (res.ok) {
         toast.success(`النسخة ${filename} سليمة 100% (integrity_check: ok)`);
       } else {
         toast.error(`النسخة ${filename} تالفة: ${res.integrity || 'unknown'}`);
