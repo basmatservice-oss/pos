@@ -195,6 +195,14 @@ export async function createSafeBackup(): Promise<{ filename: string; path: stri
   const filename = `backup-${timestamp}.db`;
   const backupPath = path.join(backupsDir, filename);
   await sqliteInstance.backup(backupPath);
+  const verificationDb = new Database(backupPath, { readonly: true, fileMustExist: true });
+  let integrity: string;
+  try { integrity = verificationDb.pragma('integrity_check', { simple: true }) as string; }
+  finally { verificationDb.close(); }
+  if (integrity !== 'ok') {
+    fs.unlinkSync(backupPath);
+    throw new Error('Created backup failed SQLite integrity_check: ' + integrity);
+  }
   return { filename, path: backupPath };
 }
 
@@ -2629,6 +2637,55 @@ export function createPosApp() {
       res.json(files);
     } catch {
       res.status(500).json({ error: 'Failed to list backups' });
+    }
+  });
+
+  app.post('/api/backup/restore', requirePermission('manage_settings'), async (req, res) => {
+    let safetyBackupPath: string | null = null;
+    let dbWasClosed = false;
+    try {
+      const filename = path.basename(String(req.body?.filename || ''));
+      if (!filename || !filename.endsWith('.db')) return res.status(400).json({ error: 'Invalid backup filename' });
+      const backupsDir = path.join(path.dirname(getDbPath()), 'backups');
+      const sourcePath = path.join(backupsDir, filename);
+      if (!fs.existsSync(sourcePath) || path.resolve(sourcePath) === path.resolve(getDbPath())) {
+        return res.status(404).json({ error: 'Backup file not found' });
+      }
+      const candidate = new Database(sourcePath, { readonly: true, fileMustExist: true });
+      let integrity: string;
+      try {
+        integrity = candidate.pragma('integrity_check', { simple: true }) as string;
+        const tables = new Set((candidate.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as Array<{ name: string }>).map((row) => row.name));
+        if (integrity !== 'ok' || ['Order', 'Product', 'Setting'].some((table) => !tables.has(table))) {
+          return res.status(400).json({ error: 'Backup is not a complete, valid POS database', integrity });
+        }
+      } finally { candidate.close(); }
+
+      safetyBackupPath = (await createSafeBackup()).path;
+      const dbPath = getDbPath();
+      closeDatabaseConnection();
+      dbWasClosed = true;
+      for (const ext of ['-wal', '-shm']) if (fs.existsSync(dbPath + ext)) fs.unlinkSync(dbPath + ext);
+      fs.copyFileSync(sourcePath, dbPath);
+      const { sqliteInstance: restoredSqlite } = reopenDatabaseConnection();
+      dbWasClosed = false;
+      ensureSchemaUpgrades(restoredSqlite);
+      await seedDefaultUsersAndAccounts();
+      if (restoredSqlite.pragma('integrity_check', { simple: true }) !== 'ok') throw new Error('Restored database failed integrity_check');
+      res.json({ success: true, message: 'تمت استعادة النسخة الاحتياطية والتحقق من سلامة قاعدة البيانات', safetyBackup: path.basename(safetyBackupPath) });
+    } catch (error) {
+      console.error('Backup restore failed:', error);
+      try {
+        if (dbWasClosed) reopenDatabaseConnection();
+        if (safetyBackupPath && fs.existsSync(safetyBackupPath)) {
+          closeDatabaseConnection();
+          const dbPath = getDbPath();
+          for (const ext of ['-wal', '-shm']) if (fs.existsSync(dbPath + ext)) fs.unlinkSync(dbPath + ext);
+          fs.copyFileSync(safetyBackupPath, dbPath);
+          reopenDatabaseConnection();
+        }
+      } catch (rollbackError) { console.error('Backup restore rollback failed:', rollbackError); }
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Backup restore failed' });
     }
   });
 

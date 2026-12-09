@@ -2048,6 +2048,20 @@ const Settings: React.FC = () => {
                                 >
                                   {verifyingFile === b.filename ? 'جاري الفحص...' : 'فحص السلامة'}
                                 </button>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    if (!window.confirm(`سيتم استبدال قاعدة البيانات الحالية بالنسخة ${b.filename}. سيتم إنشاء نسخة أمان تلقائياً قبل الاستعادة. هل تريد المتابعة؟`)) return;
+                                    try {
+                                      await apiService.restoreBackup(b.filename);
+                                      toast.success('تمت استعادة النسخة الاحتياطية بنجاح');
+                                      window.location.reload();
+                                    } catch (error: any) {
+                                      toast.error(error?.response?.data?.error || 'فشلت استعادة النسخة الاحتياطية');
+                                    }
+                                  }}
+                                  className="mr-2 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700"
+                                >استعادة</button>
                               </div>
                             ))}
                           </div>

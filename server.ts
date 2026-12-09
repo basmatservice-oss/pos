@@ -66,7 +66,8 @@ function startAutoBackup() {
   };
 
   checkAndBackup();
-  backupIntervalHandle = setInterval(checkAndBackup, 1000 * 60 * 60);
+  // Re-check frequently so configured backup intervals are honored promptly.
+  backupIntervalHandle = setInterval(checkAndBackup, 1000 * 60);
 }
 
 async function startServer() {

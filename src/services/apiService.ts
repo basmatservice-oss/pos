@@ -547,6 +547,10 @@ export const apiService = {
   async verifyBackup(filename: string) {
     return axios.post(`${API_BASE}/backup/verify`, { filename }).then((r) => r.data);
   },
+
+  async restoreBackup(filename: string) {
+    return axios.post(`${API_BASE}/backup/restore`, { filename }).then((r) => r.data);
+  },
   async clearData() {
     return axios.post(`${API_BASE}/settings/clearData`).then((r) => r.data);
   },
