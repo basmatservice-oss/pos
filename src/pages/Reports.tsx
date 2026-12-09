@@ -485,7 +485,7 @@ export default function Reports() {
   }), { quantity: 0, sales: 0, cost: 0, profit: 0, missingCostSnapshots: 0 }), [operationalProductRows]);
 
   const handleExportCSV = async () => {
-    const headers = ['رقم الفاتورة', 'التاريخ', 'الصافي بدون ضريبة', 'الضريبة', 'الإجمالي شامل الضريبة', 'طريقة الدفع', 'الحالة'];
+    const headers = ['رقم الفاتورة', 'التاريخ', 'الصافي بدون ضريبة', 'الضريبة', 'الإجمالي شامل الضريبة', 'طريقة الدفع', 'مزود الشبكة', 'رقم العملية', 'الحالة'];
     const rows = stats.filteredOrders.map((order) => [
       order.receiptNumber,
       format(new Date(order.createdAt), 'yyyy-MM-dd HH:mm'),
@@ -493,6 +493,8 @@ export default function Reports() {
       Number(order.taxAmount || 0).toFixed(2),
       Number(order.netAmount || 0).toFixed(2),
       order.paymentMethod,
+      order.paymentProvider === 'bankak' ? 'بنكك' : order.paymentProvider === 'fawry' ? 'فوري' : order.paymentProvider === 'kashi' ? 'كاشي' : '',
+      order.paymentReference || '',
       order.status,
     ]);
     const csvCell = (value: unknown) => {
@@ -910,6 +912,43 @@ export default function Reports() {
               </div>
             </div>
 
+            {stats.filteredOrders.some((order) => order.paymentMethod === 'card' && order.paymentProvider) && (
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-bold text-slate-900">تفاصيل المبيعات عبر شبكة</h3>
+                  <CreditCard className="h-5 w-5 text-indigo-600" />
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {([{ key: 'bankak', label: 'بنكك' }, { key: 'fawry', label: 'فوري' }, { key: 'kashi', label: 'كاشي' }] as const).map((provider) => {
+                    const providerOrders = stats.filteredOrders.filter((order) => order.paymentMethod === 'card' && order.paymentProvider === provider.key);
+                    const amount = providerOrders.reduce((sum, order) => sum + Number(order.netAmount || 0), 0);
+                    return (
+                      <div key={provider.key} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                        <p className="text-sm font-bold text-slate-700">{provider.label}</p>
+                        <p className="mt-1 text-lg font-black tabular-nums text-indigo-700">{formatNumber(amount, decimals)}</p>
+                        <p className="text-xs text-slate-500">{providerOrders.length} عملية</p>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[520px] text-right text-xs">
+                    <thead><tr className="border-b border-slate-200 text-slate-500"><th className="p-2">الفاتورة</th><th className="p-2">المزود</th><th className="p-2">رقم العملية</th><th className="p-2">الإجمالي</th></tr></thead>
+                    <tbody>
+                      {stats.filteredOrders.filter((order) => order.paymentMethod === 'card' && order.paymentProvider).map((order) => (
+                        <tr key={order.id} className="border-b border-slate-100">
+                          <td className="p-2 font-mono font-bold">{order.receiptNumber}</td>
+                          <td className="p-2">{order.paymentProvider === 'bankak' ? 'بنكك' : order.paymentProvider === 'fawry' ? 'فوري' : 'كاشي'}</td>
+                          <td className="p-2 font-mono">{order.paymentReference || '—'}</td>
+                          <td className="p-2 font-bold tabular-nums">{formatNumber(order.netAmount, decimals)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
             <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col min-h-[340px]">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base font-bold text-slate-900">أحدث الفواتير</h3>
@@ -937,7 +976,7 @@ export default function Reports() {
                           {order.paymentMethod === 'cash'
                             ? 'نقدي'
                             : order.paymentMethod === 'card'
-                            ? 'شبكة'
+                            ? (order.paymentProvider === 'bankak' ? 'شبكة · بنكك' : order.paymentProvider === 'fawry' ? 'شبكة · فوري' : order.paymentProvider === 'kashi' ? 'شبكة · كاشي' : 'شبكة')
                             : order.paymentMethod === 'mixed'
                             ? 'مختلط'
                             : 'آجل'}
