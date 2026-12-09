@@ -1,5 +1,5 @@
 # Rebuild the Windows installer with the latest network-payment, backup/restore, and client-settings changes.
-name: Build Smart POS Windows Package
+name: Build DAVINCI POS Windows Package
 
 on:
   workflow_dispatch:
