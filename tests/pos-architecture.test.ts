@@ -291,6 +291,8 @@ test('2. FIFO Inventory Costing & Historical COGS Invariance', async () => {
             taxAmount: 0,
             netAmount: 240,
             paymentMethod: 'card',
+            paymentProvider: 'bankak',
+            paymentReference: 'TEST-BANKAK-001',
             status: 'completed',
             createdAt: '2026-01-04T10:00:00.000Z',
           },

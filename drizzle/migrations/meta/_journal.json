@@ -15,6 +15,13 @@
       "when": 1775033184792,
       "tag": "0001_amazing_bruce_banner",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796808811610,
+      "tag": "0002_network_payment_metadata",
+      "breakpoints": true
     }
   ]
 }
