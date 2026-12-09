@@ -1,6 +1,7 @@
 name: Build Smart POS Android Package
 
 # Build the Android 8-16 APK on manual dispatch or after a gated workflow update.
+# Rebuild after the POS payment, backup/restore, or central-settings delivery changes.
 on:
   workflow_dispatch:
   # One-time-safe remote trigger: changing this workflow on the packaging branch
