@@ -9,6 +9,7 @@ import { createPosApp, seedDefaultUsersAndAccounts, createSafeBackup } from './s
 import { runLegacyDataBackfill } from './server/backfill.js';
 
 let backupIntervalHandle: NodeJS.Timeout | null = null;
+let isAutoBackupRunning = false;
 let isShuttingDown = false;
 
 function stopAutoBackup() {
@@ -22,6 +23,8 @@ function startAutoBackup() {
   if (backupIntervalHandle) return;
 
   const checkAndBackup = async () => {
+    if (isAutoBackupRunning) return;
+    isAutoBackupRunning = true;
     try {
       const autoBackupSetting = await db.select().from(settings).where(eq(settings.key, 'autoBackup'));
       if (autoBackupSetting.length === 0 || autoBackupSetting[0].value !== 'true') return;
@@ -62,6 +65,8 @@ function startAutoBackup() {
       }
     } catch (error) {
       console.error('Auto backup failed:', error);
+    } finally {
+      isAutoBackupRunning = false;
     }
   };
 
