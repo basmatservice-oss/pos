@@ -90,6 +90,7 @@ export default function POS() {
   const [networkReference, setNetworkReference] = useState('');
   const [networkProofImage, setNetworkProofImage] = useState('');
   const [networkProofName, setNetworkProofName] = useState('');
+  const [pendingMixedNetworkSplit, setPendingMixedNetworkSplit] = useState<{ cashAmount: number; cardAmount: number } | null>(null);
 
   // Held / Parked orders modals
   const [isHoldModalOpen, setIsHoldModalOpen] = useState(false);
@@ -662,6 +663,7 @@ export default function POS() {
       setNetworkReference('');
       setNetworkProofImage('');
       setNetworkProofName('');
+      setPendingMixedNetworkSplit(null);
       setCompletedOrder({ order: newOrder, items: orderItemsPayload });
 
       if (storeSettings.enableDirectPrint) {
@@ -1234,7 +1236,7 @@ export default function POS() {
           <div className="lineage-dialog-panel flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 p-4">
               <h3 className="text-base font-bold text-slate-900">توثيق الدفع عبر شبكة</h3>
-              <button type="button" onClick={() => setIsNetworkPaymentOpen(false)} className="rounded-lg p-1 text-slate-500" aria-label="إغلاق"><X className="h-5 w-5" /></button>
+              <button type="button" onClick={() => { setIsNetworkPaymentOpen(false); setPendingMixedNetworkSplit(null); }} className="rounded-lg p-1 text-slate-500" aria-label="إغلاق"><X className="h-5 w-5" /></button>
             </div>
             <div className="space-y-4 overflow-y-auto p-4">
               <div>
@@ -1273,14 +1275,19 @@ export default function POS() {
               <p className="text-xs leading-6 text-slate-500">يجب إدخال رقم العملية أو إرفاق صورة الإشعار على الأقل قبل إصدار الفاتورة.</p>
             </div>
             <div className="flex justify-end gap-2 border-t border-slate-200 p-4">
-              <button type="button" onClick={() => setIsNetworkPaymentOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700">إلغاء</button>
+              <button type="button" onClick={() => { setIsNetworkPaymentOpen(false); setPendingMixedNetworkSplit(null); }} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700">إلغاء</button>
               <button type="button" disabled={isProcessing || (!networkReference.trim() && !networkProofImage)} onClick={() => {
                 if (!networkReference.trim() && !networkProofImage) { toast.error('أدخل رقم العملية أو أرفق صورة الإشعار'); return; }
-                handleCheckout('card', undefined, false, {
+                const networkDetails = {
                   provider: networkProvider,
                   reference: networkReference.trim() || undefined,
                   proofImage: networkProofImage || undefined,
-                });
+                };
+                if (pendingMixedNetworkSplit) {
+                  handleCheckout('mixed', pendingMixedNetworkSplit, false, networkDetails);
+                } else {
+                  handleCheckout('card', undefined, false, networkDetails);
+                }
               }} className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">اعتماد الدفع وإصدار الفاتورة</button>
             </div>
           </div>
@@ -1580,12 +1587,23 @@ export default function POS() {
               <button
                 type="button"
                 disabled={isProcessing}
-                onClick={() =>
-                  handleCheckout('mixed', {
+                onClick={() => {
+                  const split = {
                     cashAmount: parseFloat(mixedCashInput) || 0,
                     cardAmount: parseFloat(mixedCardInput) || 0,
-                  })
-                }
+                  };
+                  if (split.cardAmount > 0) {
+                    setPendingMixedNetworkSplit(split);
+                    setNetworkProvider('bankak');
+                    setNetworkReference('');
+                    setNetworkProofImage('');
+                    setNetworkProofName('');
+                    setIsMixedModalOpen(false);
+                    setIsNetworkPaymentOpen(true);
+                  } else {
+                    handleCheckout('mixed', split);
+                  }
+                }}
                 className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 disabled:opacity-50"
               >
                 اعتماد الدفع المختلط
