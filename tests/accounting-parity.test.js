@@ -156,7 +156,8 @@ function createServerDatabase() {
       id TEXT PRIMARY KEY, receiptNumber TEXT, totalAmount REAL NOT NULL, discountAmount REAL DEFAULT 0,
       taxAmount REAL DEFAULT 0, netAmount REAL NOT NULL, paidAmount REAL DEFAULT 0,
       cashAmount REAL DEFAULT 0, cardAmount REAL DEFAULT 0, returnedAmount REAL DEFAULT 0,
-      paymentMethod TEXT NOT NULL, currency TEXT, exchangeRate REAL DEFAULT 1, customerId INTEGER,
+      paymentMethod TEXT NOT NULL, paymentProvider TEXT, paymentReference TEXT, paymentProofImage TEXT,
+      currency TEXT, exchangeRate REAL DEFAULT 1, customerId INTEGER,
       customerName TEXT, branchId INTEGER, shiftId TEXT, tableNumber TEXT, orderType TEXT,
       status TEXT NOT NULL, createdBy TEXT, deviceId TEXT, operationId TEXT,
       isSynced INTEGER DEFAULT 0, createdAt TEXT, updatedAt TEXT NOT NULL
