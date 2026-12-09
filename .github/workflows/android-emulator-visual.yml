@@ -47,7 +47,7 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
           disable-animations: true
           script: |
-            set -euo pipefail
+            set -eu
             APK="$(find artifacts -type f -name '*.apk' | head -n 1)"
             if [ -z "$APK" ]; then
               echo "APK artifact is missing"
