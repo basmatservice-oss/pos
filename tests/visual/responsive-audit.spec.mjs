@@ -234,3 +234,152 @@ test('login and first-run onboarding render at compact phone size', async ({ bro
   expect((await page.locator('body').innerText()).length).toBeGreaterThan(20);
   await context.close();
 });
+
+
+test('dense data tables remain horizontally reachable on compact, short and landscape screens across all themes', async ({ browser }, testInfo) => {
+  test.setTimeout(35 * 60 * 1000);
+  const denseViewports = [
+    { name: '320x640', width: 320, height: 640 },
+    { name: 'short-390x640', width: 390, height: 640 },
+    { name: 'landscape-740x360', width: 740, height: 360 },
+  ];
+  const denseRoutes = ['/inventory', '/customers', '/suppliers', '/employees', '/reports'];
+  const results = [];
+  const issues = [];
+  const now = new Date().toISOString();
+
+  for (const viewport of denseViewports) {
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      isMobile: true, hasTouch: true, deviceScaleFactor: 1,
+      reducedMotion: 'reduce',
+    });
+    const page = await context.newPage();
+    await page.route('https://fonts.googleapis.com/**', (route) => route.abort());
+    await page.route('https://fonts.gstatic.com/**', (route) => route.abort());
+    await seedVisualSession(page);
+
+    await page.evaluate(async (stamp) => {
+      const { db } = await import('/src/db/db.ts');
+      const synced = { syncStatus: 'synced', createdAt: stamp, updatedAt: stamp };
+      await db.transaction('rw', db.categories, db.products, db.customers, db.suppliers, db.employees, db.orders, db.orderItems, async () => {
+        await db.categories.clear();
+        await db.categories.put({ id: 1, name: 'Dense test category', color: 'bg-blue-500', syncStatus: 'synced' });
+        await db.products.clear();
+        await db.products.bulkPut(Array.from({ length: 360 }, (_, i) => ({
+          id: i + 1, barcode: 'DV' + String(i + 1).padStart(8, '0'),
+          name: 'Dense inventory product ' + String(i + 1).padStart(4, '0'),
+          categoryId: 1, costPrice: 1250 + i, sellingPrice: 1800 + i,
+          stockQuantity: 500 + i, minStockLevel: 5, unit: 'piece',
+          conversionFactor: 1, vatRate: 0, syncStatus: 'synced', updatedAt: stamp,
+        })));
+        await db.customers.clear();
+        await db.customers.bulkPut(Array.from({ length: 260 }, (_, i) => ({
+          id: i + 1, name: 'Dense customer ' + String(i + 1).padStart(4, '0'),
+          phone: '09' + String(i).padStart(8, '0'), balance: i * 10, points: i,
+          createdAt: stamp, updatedAt: stamp, syncStatus: 'synced',
+        })));
+        await db.suppliers.clear();
+        await db.suppliers.bulkPut(Array.from({ length: 220 }, (_, i) => ({
+          id: i + 1, name: 'Dense supplier ' + String(i + 1).padStart(4, '0'),
+          phone: '01' + String(i).padStart(8, '0'), address: 'Test address ' + i,
+          balance: i * 15, createdAt: stamp, updatedAt: stamp, syncStatus: 'synced',
+        })));
+        await db.employees.clear();
+        await db.employees.bulkPut(Array.from({ length: 180 }, (_, i) => ({
+          id: i + 1, name: 'Dense employee ' + String(i + 1).padStart(4, '0'),
+          username: 'dense' + i, role: i === 0 ? 'admin' : 'cashier',
+          status: 'active', phone: '09' + String(i).padStart(8, '0'),
+          salary: 100000 + i, joinDate: stamp, deviceType: 'mobile',
+          permissions: [], createdAt: stamp, updatedAt: stamp, syncStatus: 'synced',
+        })));
+        await db.orders.clear();
+        await db.orders.bulkPut(Array.from({ length: 120 }, (_, i) => ({
+          id: 'DENSE-ORDER-' + i, receiptNumber: 'DENSE-' + String(i).padStart(5, '0'),
+          totalAmount: 5000 + i, discountAmount: 0, taxAmount: 0,
+          netAmount: 5000 + i, paymentMethod: 'cash', status: 'completed',
+          createdAt: stamp, updatedAt: stamp, syncStatus: 'synced',
+        })));
+        await db.orderItems.clear();
+        await db.orderItems.bulkPut(Array.from({ length: 360 }, (_, i) => ({
+          id: i + 1, orderId: 'DENSE-ORDER-' + Math.floor(i / 3),
+          productId: (i % 360) + 1, productName: 'Dense report item ' + i,
+          quantity: 1 + (i % 5), unitPrice: 1000, costPriceAtTimeOfSale: 700,
+          subTotal: 1000, taxAmount: 0, total: 1000, syncStatus: 'synced',
+        })));
+      });
+      localStorage.setItem('user', JSON.stringify({
+        id: 1, name: 'Visual Test Administrator', username: 'visual-admin',
+        role: 'admin', deviceType: 'mobile', permissions: [],
+      }));
+    }, now);
+
+    for (const theme of themes) {
+      await applyTheme(page, theme);
+      for (const route of denseRoutes) {
+        const url = new URL(route, testInfo.project.use.baseURL);
+        url.searchParams.set('__posAndroidPreview', '1');
+        await page.goto(url.toString(), { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(350);
+        const measurement = await page.evaluate(() => {
+          const visible = (el) => {
+            const s = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+          };
+          const nodes = [...document.querySelectorAll('*')].filter((el) => {
+            const s = getComputedStyle(el);
+            return visible(el) && /(auto|scroll)/.test(s.overflowX) &&
+              el.scrollWidth > el.clientWidth + 8 && el.clientWidth > 0;
+          });
+          return nodes.map((el, index) => ({
+            index, tag: el.tagName.toLowerCase(),
+            className: typeof el.className === 'string' ? el.className.slice(0, 120) : '',
+            clientWidth: el.clientWidth, scrollWidth: el.scrollWidth,
+            initialScrollLeft: el.scrollLeft,
+            tableCount: el.querySelectorAll('table').length,
+          }));
+        });
+        const verified = await page.evaluate(() => {
+          const nodes = [...document.querySelectorAll('*')].filter((el) => {
+            const s = getComputedStyle(el);
+            const r = el.getBoundingClientRect();
+            return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 &&
+              /(auto|scroll)/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 8;
+          });
+          return nodes.map((el) => {
+            el.scrollLeft = el.scrollWidth;
+            const maxScroll = el.scrollWidth - el.clientWidth;
+            const rect = el.getBoundingClientRect();
+            const tables = [...el.querySelectorAll('table')];
+            const lastCells = tables.flatMap((table) => [...table.querySelectorAll('tr')].map((row) => row.lastElementChild).filter(Boolean));
+            const rightmost = lastCells.reduce((max, cell) => Math.max(max, cell.getBoundingClientRect().right), rect.left);
+            return {
+              clientWidth: el.clientWidth, scrollWidth: el.scrollWidth,
+              maxScroll, reachedEnd: maxScroll <= 0 || el.scrollLeft >= maxScroll - 2,
+              tableCount: tables.length, rightmostCellRight: Math.round(rightmost),
+              containerRight: Math.round(rect.right),
+              lastCellReachable: !lastCells.length || rightmost <= rect.right + 3,
+            };
+          });
+        });
+        const record = { viewport: viewport.name, theme, route, scrollContainers: verified };
+        results.push(record);
+        if (measurement.length && verified.some((item) => !item.reachedEnd || !item.lastCellReachable)) {
+          issues.push(record);
+        }
+        await page.screenshot({
+          path: testInfo.outputPath('dense-' + viewport.name + '-' + theme + '-' + route.slice(1) + '.png'),
+          fullPage: true, animations: 'disabled', timeout: 15000,
+        });
+      }
+    }
+    await context.close();
+  }
+
+  const report = { generatedAt: new Date().toISOString(), denseRows: { products: 360, customers: 260, suppliers: 220, employees: 180, orders: 120, orderItems: 360 }, viewports: denseViewports, routes: denseRoutes, themes, results, issues };
+  const reportPath = testInfo.outputPath('dense-table-scroll-report.json');
+  writeFileSync(reportPath, JSON.stringify(report, null, 2));
+  await testInfo.attach('dense-table-scroll-report', { path: reportPath, contentType: 'application/json' });
+  expect(issues, 'Horizontal scroll containers must reach their final position and expose final table cells').toEqual([]);
+});
