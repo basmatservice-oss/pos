@@ -400,7 +400,8 @@ export const syncService = {
       'payroll',
       'offers',
       'loyaltyTransactions',
-      'settings',
+      // Settings are authoritative on the server. Clients only pull them;
+      // they must never push a local snapshot back over central configuration.
       'auditLogs',
       'stocktakingSessions',
       'stocktakingEntries',
@@ -415,6 +416,7 @@ export const syncService = {
   },
 
   async pushRecord(tableName: string, record: any) {
+    if (tableName === 'settings') return false;
     if (isWindowsServer() || await this.getDeviceRole() === 'standalone') return false;
     if (!getAuthToken()) return false;
     const table = isLocalSqlite() ? undefined : (db as any)[tableName];
@@ -574,6 +576,7 @@ export const syncService = {
   },
 
   async pushTable(tableName: string) {
+    if (tableName === 'settings') return;
     if (isWindowsServer() || await this.getDeviceRole() === 'standalone') return;
     if (isLocalSqlite()) {
       if (!NATIVE_POS_ENTITIES.includes(tableName as any)) return;
@@ -633,7 +636,7 @@ export const syncService = {
         { entity: 'suppliers', api: () => apiService.getSuppliers() },
         { entity: 'supplierPayments', api: () => apiService.getSupplierPayments(), authoritativeReplaceSynced: true },
         { entity: 'employees', api: () => apiService.getEmployees(), preserveLocalAuth: true },
-        { entity: 'settings', api: () => apiService.getSettings(), excludeKeys: ['deviceRole', 'serverUrl'] },
+        { entity: 'settings', api: () => apiService.getSettings(), excludeKeys: ['deviceRole', 'serverUrl', 'serverIp'] },
         { entity: 'branches', api: () => apiService.getBranches() },
         { entity: 'offers', api: () => apiService.getOffers() },
         { entity: 'shifts', api: () => apiService.getShifts() },
