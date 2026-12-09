@@ -1,5 +1,5 @@
 {
-  "name": "smart-pos-studio",
+  "name": "davinci-pos",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -87,7 +87,7 @@
   },
   "build": {
     "appId": "com.smartpos.studio",
-    "productName": "Smart POS Studio",
+    "productName": "DAVINCI POS",
     "directories": {
       "output": "release"
     },
@@ -112,7 +112,7 @@
           ]
         }
       ],
-      "artifactName": "Smart-POS-Setup-${version}-win-x64.${ext}"
+      "artifactName": "DAVINCI-POS-Setup-${version}-win-x64.${ext}"
     },
     "nsis": {
       "oneClick": false,
