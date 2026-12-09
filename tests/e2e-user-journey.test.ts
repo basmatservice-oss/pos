@@ -867,7 +867,7 @@ test('E2E 06: Complete POS Sales Matrix (Cash FIFO Multi-Layer, Mixed, Credit + 
     { method: 'POST', body: JSON.stringify(sale2Payload) },
     adminToken
   );
-  assert.equal(sale2.status, 201);
+  assert.equal(sale2.status, 201, JSON.stringify(sale2.data));
   postExpectedGL([['1010', 15], ['1020', 25], ['4300', 6]], [['4100', 40], ['2200', 6]]);
   postExpectedGL([['5100', 27]], [['1200', 27]]);
 
