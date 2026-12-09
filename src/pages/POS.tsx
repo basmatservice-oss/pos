@@ -1192,7 +1192,13 @@ export default function POS() {
               <span>نقدي</span>
             </button>
             <button
-              onClick={() => setIsNetworkPaymentOpen(true)}
+              onClick={() => {
+                setNetworkProvider('bankak');
+                setNetworkReference('');
+                setNetworkProofImage('');
+                setNetworkProofName('');
+                setIsNetworkPaymentOpen(true);
+              }}
               disabled={items.length === 0 || isProcessing || !currentShift}
               className="flex flex-col items-center justify-center gap-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50"
             >
