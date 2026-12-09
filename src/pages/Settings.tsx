@@ -59,7 +59,10 @@ import toast from 'react-hot-toast';
 import { repriceLinkedProduct, getFxLinkedProductCount } from '../utils/exchangePricing';
 import { applyAppTheme } from '../utils/themeManager';
 
-const DEVICE_LOCAL_SETTING_KEYS = new Set(['deviceRole', 'serverUrl', 'serverIp']);
+const DEVICE_LOCAL_SETTING_KEYS = new Set([
+  'deviceRole', 'serverUrl', 'serverIp',
+  'enableDirectPrint', 'printerType', 'scannerType', 'inventoryScannerType', 'posScannerType',
+]);
 
 const isStandaloneAndroid = async () => isNativeAndroid() && await syncService.getDeviceRole() !== 'client';
 
@@ -195,6 +198,8 @@ const Settings: React.FC = () => {
       const now = new Date().toISOString();
       const existingRows = await getPosRecords<any>('settings');
       const existingByKey = new Map(existingRows.map((row) => [row.key, row]));
+      const isClientDevice = await syncService.getDeviceRole() === 'client';
+      let skippedCentralSettings = false;
 
       for (const [key, value] of Object.entries({ ...settings, currency: 'ج.س', baseCurrency: 'ج.س' })) {
         if (key === 'authSecret') continue;
@@ -203,6 +208,10 @@ const Settings: React.FC = () => {
 
         if (DEVICE_LOCAL_SETTING_KEYS.has(key)) {
           await putPosSetting(key, stringVal, 'synced');
+          continue;
+        }
+        if (isClientDevice) {
+          skippedCentralSettings = true;
           continue;
         }
 
@@ -223,7 +232,13 @@ const Settings: React.FC = () => {
         }
       }
 
-      toast.success('تم حفظ الإعدادات بنجاح');
+      if (skippedCentralSettings) {
+        toast.success('تم حفظ إعدادات هذا الجهاز فقط. الإعدادات العامة تُدار من الخادم وتصل تلقائياً إلى نقاط البيع.');
+        await syncService.pullAll();
+        await fetchSettings();
+      } else {
+        toast.success('تم حفظ الإعدادات بنجاح');
+      }
       applyTheme(settings);
       await updateApiBase(settings.serverUrl);
     } catch (error) {
