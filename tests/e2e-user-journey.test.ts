@@ -821,6 +821,8 @@ test('E2E 06: Complete POS Sales Matrix (Cash FIFO Multi-Layer, Mixed, Credit + 
         paymentMethod: 'mixed',
         cashAmount: 15,
         cardAmount: 25,
+        paymentProvider: 'fawry',
+        paymentReference: 'TEST-FAWRY-MIXED-001',
         branchId: branch1Id,
         shiftId,
       },
