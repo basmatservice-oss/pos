@@ -85,6 +85,11 @@ export default function POS() {
   const [isMixedModalOpen, setIsMixedModalOpen] = useState(false);
   const [mixedCashInput, setMixedCashInput] = useState('0');
   const [mixedCardInput, setMixedCardInput] = useState('0');
+  const [isNetworkPaymentOpen, setIsNetworkPaymentOpen] = useState(false);
+  const [networkProvider, setNetworkProvider] = useState<'bankak' | 'fawry' | 'kashi'>('bankak');
+  const [networkReference, setNetworkReference] = useState('');
+  const [networkProofImage, setNetworkProofImage] = useState('');
+  const [networkProofName, setNetworkProofName] = useState('');
 
   // Held / Parked orders modals
   const [isHoldModalOpen, setIsHoldModalOpen] = useState(false);
@@ -93,6 +98,7 @@ export default function POS() {
   const [pendingOverrideCheckout, setPendingOverrideCheckout] = useState<{
     paymentMethod: 'cash' | 'card' | 'credit' | 'mixed';
     mixedSplit?: { cashAmount: number; cardAmount: number };
+    networkDetails?: { provider: 'bankak' | 'fawry' | 'kashi'; reference?: string; proofImage?: string };
     message: string;
   } | null>(null);
 
@@ -482,7 +488,8 @@ export default function POS() {
   const handleCheckout = async (
     paymentMethod: 'cash' | 'card' | 'credit' | 'mixed',
     mixedSplit?: { cashAmount: number; cardAmount: number },
-    overrideConfirmed = false
+    overrideConfirmed = false,
+    networkDetails?: { provider: 'bankak' | 'fawry' | 'kashi'; reference?: string; proofImage?: string }
   ) => {
     if (items.length === 0) return;
 
@@ -540,7 +547,7 @@ export default function POS() {
       if (shortages.length > 0) {
         const msg = `الرصيد غير كافٍ: ${shortages.join('، ')}`;
         if (effectivePolicy === 'manager_override' && (user?.role === 'admin' || user?.role === 'manager')) {
-          setPendingOverrideCheckout({ paymentMethod, mixedSplit, message: msg });
+          setPendingOverrideCheckout({ paymentMethod, mixedSplit, networkDetails, message: msg });
           return;
         }
         toast.error(msg);
@@ -586,6 +593,9 @@ export default function POS() {
         cardAmount: paymentMethod === 'mixed' ? cardAmount : undefined,
         returnedAmount: 0,
         paymentMethod,
+        paymentProvider: networkDetails?.provider,
+        paymentReference: networkDetails?.reference,
+        paymentProofImage: networkDetails?.proofImage,
         currency: storeSettings.currency,
         exchangeRate: storeSettings.exchangeRate || 1,
         customerId: selectedCustomer?.id,
@@ -648,6 +658,10 @@ export default function POS() {
       setSelectedCustomer(null);
       setPointsToRedeem(0);
       setIsMixedModalOpen(false);
+      setIsNetworkPaymentOpen(false);
+      setNetworkReference('');
+      setNetworkProofImage('');
+      setNetworkProofName('');
       setCompletedOrder({ order: newOrder, items: orderItemsPayload });
 
       if (storeSettings.enableDirectPrint) {
@@ -1178,7 +1192,7 @@ export default function POS() {
               <span>نقدي</span>
             </button>
             <button
-              onClick={() => handleCheckout('card')}
+              onClick={() => setIsNetworkPaymentOpen(true)}
               disabled={items.length === 0 || isProcessing || !currentShift}
               className="flex flex-col items-center justify-center gap-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50"
             >
@@ -1207,6 +1221,65 @@ export default function POS() {
           )}
         </div>
       </div>
+
+      {/* Network payment verification — must be completed before invoice creation. */}
+      {isNetworkPaymentOpen && (
+        <div className="lineage-dialog-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="lineage-dialog-panel flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 p-4">
+              <h3 className="text-base font-bold text-slate-900">توثيق الدفع عبر شبكة</h3>
+              <button type="button" onClick={() => setIsNetworkPaymentOpen(false)} className="rounded-lg p-1 text-slate-500" aria-label="إغلاق"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="space-y-4 overflow-y-auto p-4">
+              <div>
+                <label className="mb-2 block text-sm font-bold text-slate-700">اختر مزود الخدمة</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {([{ value: 'bankak', label: 'بنكك' }, { value: 'fawry', label: 'فوري' }, { value: 'kashi', label: 'كاشي' }] as const).map((provider) => (
+                    <button key={provider.value} type="button" onClick={() => setNetworkProvider(provider.value)} className={`rounded-xl border px-3 py-3 text-sm font-bold transition-colors ${networkProvider === provider.value ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-200 bg-white text-slate-700'}`}>
+                      {provider.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="rounded-xl border border-slate-200 p-3">
+                <label className="mb-2 block text-sm font-bold text-slate-700">رقم العملية (اختياري عند إرفاق الإشعار)</label>
+                <input value={networkReference} onChange={(e) => setNetworkReference(e.target.value)} autoComplete="off" placeholder="أدخل رقم العملية" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500" />
+              </div>
+              <div className="rounded-xl border border-slate-200 p-3">
+                <label className="mb-2 block text-sm font-bold text-slate-700">صورة إشعار التحويل (اختياري عند إدخال الرقم)</label>
+                <input type="file" accept="image/*" capture="environment" onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  if (!file.type.startsWith('image/')) { toast.error('يرجى اختيار ملف صورة'); return; }
+                  if (file.size > 8 * 1024 * 1024) { toast.error('حجم الصورة يجب ألا يتجاوز 8 ميجابايت'); return; }
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    if (typeof reader.result === 'string') {
+                      setNetworkProofImage(reader.result);
+                      setNetworkProofName(file.name);
+                    }
+                  };
+                  reader.onerror = () => toast.error('تعذرت قراءة صورة الإشعار');
+                  reader.readAsDataURL(file);
+                }} className="block w-full text-sm text-slate-700 file:ml-2 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-bold file:text-indigo-700" />
+                {networkProofName && <p className="mt-2 text-xs font-medium text-emerald-700">تم إرفاق: {networkProofName}</p>}
+              </div>
+              <p className="text-xs leading-6 text-slate-500">يجب إدخال رقم العملية أو إرفاق صورة الإشعار على الأقل قبل إصدار الفاتورة.</p>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-slate-200 p-4">
+              <button type="button" onClick={() => setIsNetworkPaymentOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700">إلغاء</button>
+              <button type="button" disabled={isProcessing || (!networkReference.trim() && !networkProofImage)} onClick={() => {
+                if (!networkReference.trim() && !networkProofImage) { toast.error('أدخل رقم العملية أو أرفق صورة الإشعار'); return; }
+                handleCheckout('card', undefined, false, {
+                  provider: networkProvider,
+                  reference: networkReference.trim() || undefined,
+                  proofImage: networkProofImage || undefined,
+                });
+              }} className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">اعتماد الدفع وإصدار الفاتورة</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Hold Order Modal */}
       <ConfirmationModal
@@ -1626,7 +1699,7 @@ export default function POS() {
           const pending = pendingOverrideCheckout;
           setPendingOverrideCheckout(null);
           if (pending) {
-            handleCheckout(pending.paymentMethod, pending.mixedSplit, true);
+            handleCheckout(pending.paymentMethod, pending.mixedSplit, true, pending.networkDetails);
           }
         }}
         onCancel={() => setPendingOverrideCheckout(null)}
