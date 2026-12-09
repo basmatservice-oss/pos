@@ -598,6 +598,20 @@ function handleSale(
   const taxAmount = roundMoney(Number(order.taxAmount || 0));
   const discountAmount = roundMoney(Math.max(0, totalAmount + taxAmount - netAmount));
   const paymentMethod = String(order.paymentMethod || 'cash');
+  if (paymentMethod === 'card') {
+    const provider = String(order.paymentProvider || '');
+    const reference = String(order.paymentReference || '').trim();
+    const proofImage = String(order.paymentProofImage || '');
+    if (!['bankak', 'fawry', 'kashi'].includes(provider)) {
+      throw new OperationError('يجب اختيار مزود خدمة الشبكة (بنكك أو فوري أو كاشي)', 400);
+    }
+    if (!reference && !proofImage) {
+      throw new OperationError('يجب إدخال رقم العملية أو إرفاق صورة إشعار التحويل', 400);
+    }
+    if (proofImage && (!proofImage.startsWith('data:image/') || proofImage.length > 11_200_000)) {
+      throw new OperationError('صورة إشعار التحويل غير صالحة أو أكبر من الحد المسموح', 400);
+    }
+  }
 
   let cashAmount = 0;
   let cardAmount = 0;
