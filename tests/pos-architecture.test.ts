@@ -479,4 +479,18 @@ test('6. WAL-Safe Backup Creation & Integrity Verification', async () => {
   assert.equal(verifyRes.status, 200);
   assert.equal(verifyRes.data.ok, true);
   assert.ok(verifyRes.data.orderCount >= 3);
+
+  // Restore the verified backup through the public recovery path. The server
+  // must create a safety copy first and reopen a healthy database afterwards.
+  const restoreRes = await api(
+    '/api/backup/restore',
+    { method: 'POST', body: JSON.stringify({ filename }) },
+    authToken
+  );
+  assert.equal(restoreRes.status, 200, JSON.stringify(restoreRes.data));
+  assert.equal(restoreRes.data.success, true);
+  assert.ok(restoreRes.data.safetyBackup);
+  const restoredHealth = await api('/api/health');
+  assert.equal(restoredHealth.status, 200);
+  assert.equal(restoredHealth.data.status, 'ok');
 });
