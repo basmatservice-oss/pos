@@ -912,7 +912,7 @@ export default function Reports() {
               </div>
             </div>
 
-            {stats.filteredOrders.some((order) => order.paymentMethod === 'card' && order.paymentProvider) && (
+            {stats.filteredOrders.some((order) => (order.paymentMethod === 'card' || order.paymentMethod === 'mixed') && order.paymentProvider) && (
               <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold text-slate-900">تفاصيل المبيعات عبر شبكة</h3>
@@ -920,8 +920,8 @@ export default function Reports() {
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {([{ key: 'bankak', label: 'بنكك' }, { key: 'fawry', label: 'فوري' }, { key: 'kashi', label: 'كاشي' }] as const).map((provider) => {
-                    const providerOrders = stats.filteredOrders.filter((order) => order.paymentMethod === 'card' && order.paymentProvider === provider.key);
-                    const amount = providerOrders.reduce((sum, order) => sum + Number(order.netAmount || 0), 0);
+                    const providerOrders = stats.filteredOrders.filter((order) => (order.paymentMethod === 'card' || order.paymentMethod === 'mixed') && order.paymentProvider === provider.key);
+                    const amount = providerOrders.reduce((sum, order) => sum + Number(order.paymentMethod === 'mixed' ? order.cardAmount || 0 : order.netAmount || 0), 0);
                     return (
                       <div key={provider.key} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                         <p className="text-sm font-bold text-slate-700">{provider.label}</p>
@@ -935,12 +935,12 @@ export default function Reports() {
                   <table className="w-full min-w-[520px] text-right text-xs">
                     <thead><tr className="border-b border-slate-200 text-slate-500"><th className="p-2">الفاتورة</th><th className="p-2">المزود</th><th className="p-2">رقم العملية</th><th className="p-2">الإجمالي</th></tr></thead>
                     <tbody>
-                      {stats.filteredOrders.filter((order) => order.paymentMethod === 'card' && order.paymentProvider).map((order) => (
+                      {stats.filteredOrders.filter((order) => (order.paymentMethod === 'card' || order.paymentMethod === 'mixed') && order.paymentProvider).map((order) => (
                         <tr key={order.id} className="border-b border-slate-100">
                           <td className="p-2 font-mono font-bold">{order.receiptNumber}</td>
                           <td className="p-2">{order.paymentProvider === 'bankak' ? 'بنكك' : order.paymentProvider === 'fawry' ? 'فوري' : 'كاشي'}</td>
                           <td className="p-2 font-mono">{order.paymentReference || '—'}</td>
-                          <td className="p-2 font-bold tabular-nums">{formatNumber(order.netAmount, decimals)}</td>
+                          <td className="p-2 font-bold tabular-nums">{formatNumber(order.paymentMethod === 'mixed' ? order.cardAmount || 0 : order.netAmount, decimals)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -978,7 +978,7 @@ export default function Reports() {
                             : order.paymentMethod === 'card'
                             ? (order.paymentProvider === 'bankak' ? 'شبكة · بنكك' : order.paymentProvider === 'fawry' ? 'شبكة · فوري' : order.paymentProvider === 'kashi' ? 'شبكة · كاشي' : 'شبكة')
                             : order.paymentMethod === 'mixed'
-                            ? 'مختلط'
+                            ? (order.paymentProvider === 'bankak' ? 'مختلط · شبكة بنكك' : order.paymentProvider === 'fawry' ? 'مختلط · شبكة فوري' : order.paymentProvider === 'kashi' ? 'مختلط · شبكة كاشي' : 'مختلط')
                             : 'آجل'}
                         </p>
                       </div>

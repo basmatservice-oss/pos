@@ -129,14 +129,14 @@ export const Receipt = forwardRef<HTMLDivElement, ReceiptProps>(
                 : order.paymentMethod === 'card'
                 ? (order.paymentProvider === 'bankak' ? 'شبكة · بنكك' : order.paymentProvider === 'fawry' ? 'شبكة · فوري' : order.paymentProvider === 'kashi' ? 'شبكة · كاشي' : 'شبكة')
                 : order.paymentMethod === 'mixed'
-                ? `مختلط (نقد: ${formatNumber(Number(order.cashAmount || 0), decimals)} | شبكة: ${formatNumber(Number(order.cardAmount || 0), decimals)})`
+                ? `مختلط (نقد: ${formatNumber(Number(order.cashAmount || 0), decimals)} | شبكة${order.paymentProvider ? ' · ' + (order.paymentProvider === 'bankak' ? 'بنكك' : order.paymentProvider === 'fawry' ? 'فوري' : 'كاشي') : ''}: ${formatNumber(Number(order.cardAmount || 0), decimals)})`
                 : 'آجل (ذمم)'}
             </span>
           </div>
-          {order.paymentMethod === 'card' && order.paymentReference && (
+          {(order.paymentMethod === 'card' || order.paymentMethod === 'mixed') && order.paymentReference && (
             <p className="mb-2 text-center text-xs text-gray-600">رقم عملية التحويل: <span className="font-mono">{order.paymentReference}</span></p>
           )}
-          {order.paymentMethod === 'card' && order.paymentProofImage && (
+          {(order.paymentMethod === 'card' || order.paymentMethod === 'mixed') && order.paymentProofImage && (
             <div className="mb-3 flex flex-col items-center gap-1">
               <p className="text-[10px] text-gray-500">إشعار التحويل المرفق</p>
               <img src={order.paymentProofImage} alt="إشعار التحويل" className="max-h-28 max-w-full object-contain" />

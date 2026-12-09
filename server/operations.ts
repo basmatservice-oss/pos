@@ -598,7 +598,8 @@ function handleSale(
   const taxAmount = roundMoney(Number(order.taxAmount || 0));
   const discountAmount = roundMoney(Math.max(0, totalAmount + taxAmount - netAmount));
   const paymentMethod = String(order.paymentMethod || 'cash');
-  if (paymentMethod === 'card') {
+  const networkPaymentAmount = paymentMethod === 'card' ? netAmount : paymentMethod === 'mixed' ? Number(order.cardAmount || 0) : 0;
+  if (networkPaymentAmount > 0) {
     const provider = String(order.paymentProvider || '');
     const reference = String(order.paymentReference || '').trim();
     const proofImage = String(order.paymentProofImage || '');
