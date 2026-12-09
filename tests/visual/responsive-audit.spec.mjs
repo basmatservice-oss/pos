@@ -82,7 +82,24 @@ async function inspectViewport(page) {
       clientHeight: element.clientHeight,
       scrollHeight: element.scrollHeight,
     }));
+    // Wide tables are allowed to exceed the phone viewport when their own
+    // wrapper provides horizontal scrolling. Do not report controls inside
+    // such a wrapper as clipped: they remain reachable by swiping the table.
+    const horizontalScrollContainers = [...document.querySelectorAll('*')].filter((element) => {
+      const style = getComputedStyle(element);
+      return /(auto|scroll)/.test(style.overflowX) &&
+        element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 8;
+    });
+    const hasHorizontalScrollAncestor = (element) => {
+      let parent = element.parentElement;
+      while (parent) {
+        if (horizontalScrollContainers.includes(parent)) return true;
+        parent = parent.parentElement;
+      }
+      return false;
+    };
     const horizontallyClipped = visibleControls
+      .filter((element) => !hasHorizontalScrollAncestor(element))
       .map((element) => {
         const rect = element.getBoundingClientRect();
         return {
@@ -100,6 +117,13 @@ async function inspectViewport(page) {
       textLength: body.innerText.trim().length,
       pageHeight: Math.max(html.scrollHeight, body.scrollHeight),
       scrollContainers,
+      horizontalScrollContainers: horizontalScrollContainers.map((element) => ({
+        tag: element.tagName.toLowerCase(),
+        className: typeof element.className === 'string' ? element.className.slice(0, 100) : '',
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        scrollLeft: element.scrollLeft,
+      })),
       rootCanScroll: html.scrollHeight > height + 8 &&
         !['hidden', 'clip'].includes(getComputedStyle(html).overflowY),
     };
