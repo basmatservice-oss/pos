@@ -173,6 +173,9 @@ export interface Order {
   cashAmount?: number;
   cardAmount?: number;
   returnedAmount?: number;
+  paymentProvider?: 'bankak' | 'fawry' | 'kashi';
+  paymentReference?: string;
+  paymentProofImage?: string;
   paymentMethod: 'cash' | 'card' | 'credit' | 'mixed';
   currency?: string;
   exchangeRate?: number;

@@ -328,6 +328,9 @@ export function ensureSchemaUpgrades(sqlite: Database.Database) {
   ensureColumn(sqlite, 'Order', 'paidAmount', 'real DEFAULT 0');
   ensureColumn(sqlite, 'Order', 'cashAmount', 'real DEFAULT 0');
   ensureColumn(sqlite, 'Order', 'cardAmount', 'real DEFAULT 0');
+  ensureColumn(sqlite, 'Order', 'paymentProvider', 'text');
+  ensureColumn(sqlite, 'Order', 'paymentReference', 'text');
+  ensureColumn(sqlite, 'Order', 'paymentProofImage', 'text');
   ensureColumn(sqlite, 'Order', 'returnedAmount', 'real DEFAULT 0');
   ensureColumn(sqlite, 'Order', 'currency', 'text');
   ensureColumn(sqlite, 'Order', 'exchangeRate', 'real DEFAULT 1');
