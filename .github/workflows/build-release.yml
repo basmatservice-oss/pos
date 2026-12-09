@@ -1,4 +1,4 @@
-name: Build Smart POS Android Package
+name: Build DAVINCI POS Android Package
 
 # Build the Android 8-16 APK on manual dispatch or after a gated workflow update.
 # Rebuild after the POS payment, backup/restore, or central-settings delivery changes.
@@ -12,6 +12,8 @@ on:
       - packaging/capacitor-electron22-win7-android8
     paths:
       - '.github/workflows/build-release.yml'
+      - 'package.json'
+      - 'capacitor.config.ts'
       - 'src/index.css'
       - 'src/**/*.d.ts'
       - 'src/pages/Purchases.tsx'
