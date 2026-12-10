@@ -1,4 +1,4 @@
-# Rebuild the Windows installer with the latest network-payment, backup/restore, and client-settings changes.
+# Rebuild the Windows installer with the latest network-payment, backup/restore, and client-settings changes. Rebuild requested 2026-12-10.
 name: Build DAVINCI POS Windows Package
 
 on:
