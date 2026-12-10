@@ -120,7 +120,6 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "include": "build/installer.nsh",
-      "installerDebugLogging": true
     }
   }
 }
