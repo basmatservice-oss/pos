@@ -1,6 +1,6 @@
 name: Build DAVINCI POS Android Package
 
-# Build the Android 8-16 APK on manual dispatch or after a gated workflow update.
+# Build the Android 8-16 APK on manual dispatch or after a gated workflow update. Rebuild requested 2026-12-10.
 # Rebuild after the POS payment, backup/restore, or central-settings delivery changes.
 # Include the final mixed-payment reporting and receipt evidence updates in this package run.
 on:
