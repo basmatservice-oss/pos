@@ -55,6 +55,13 @@ jobs:
       - name: Validate TypeScript
         run: npm run lint
 
+      - name: Download official Windows 7 x64 Universal CRT prerequisite
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          Invoke-WebRequest -Uri 'https://download.microsoft.com/download/1/1/5/11565a9a-ea09-4f0a-a57e-520d5d138140/Windows6.1-KB2999226-x64.msu' -OutFile 'build/Windows6.1-KB2999226-x64.msu'
+          if ((Get-Item 'build/Windows6.1-KB2999226-x64.msu').Length -lt 900000) { throw 'Universal CRT prerequisite download is incomplete' }
+
       - name: Build Windows x64 installer
         run: npm run package:win
 
