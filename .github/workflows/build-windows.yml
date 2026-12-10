@@ -10,6 +10,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'electron/**'
+      - 'build/**'
       - 'server.ts'
       - 'drizzle/**'
       - 'package.json'
